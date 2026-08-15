@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission 05: Shadow Directory Recon — CyberQuest Arena</title>
+  <meta name="description" content="Mission 05 — Robots.txt and Hidden Directory Reconnaissance challenge in CyberQuest Arena.">
+  
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="scanline-overlay"></div>
+  <canvas id="cyber-canvas"></canvas>
+
+  <header>
+    <nav class="navbar" aria-label="Main Navigation">
+      <a href="../index.html" class="nav-brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">CYBERQUEST <span>ARENA</span></div>
+        <span class="brand-badge">MISSION 05</span>
+      </a>
+
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation menu" id="mobile-toggle-btn">☰</button>
+
+      <ul class="nav-links">
+        <li><a href="../index.html" class="nav-link">Home</a></li>
+        <li><a href="../dashboard.html" class="nav-link active">Missions</a></li>
+        <li><a href="../leaderboard.html" class="nav-link">Live Leaderboard</a></li>
+        <li><a href="../register.html" class="nav-link">Registration</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="../dashboard.html" class="player-hud-pill" id="hud-player-badge" title="View Team Dashboard">
+          <span class="player-avatar">🛡️</span>
+          <div class="player-info">
+            <span class="player-handle hud-player-handle">Team</span>
+            <span class="player-score hud-player-score">0 / 900 PTS</span>
+          </div>
+        </a>
+
+        <!-- Live Timer Badge -->
+        <div class="player-hud-pill" style="border-color: var(--neon-amber); color: var(--neon-amber);" title="Hackathon Elapsed Time">
+          <span>⏱️</span>
+          <span class="hud-hackathon-timer" style="font-family: var(--font-mono); font-weight: 700; font-size: 0.8rem;">00:00</span>
+        </div>
+
+        <button class="btn-icon-hud" id="sound-toggle-btn" aria-label="Toggle sound" title="Audio">🔊</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Challenge Header -->
+    <div class="challenge-header-card">
+      <div class="challenge-breadcrumbs">
+        <a href="../dashboard.html">Missions</a> / <span>Mission 05 — Shadow Directory Recon</span>
+      </div>
+
+      <div class="challenge-title-area">
+        <div>
+          <span class="card-vuln-tag" style="background: rgba(255, 184, 0, 0.1); color: var(--neon-amber); border-color: rgba(255, 184, 0, 0.3);">Vulnerability: Robots Recon</span>
+          <h1 class="challenge-h1">MISSION 05 — SHADOW DIRECTORY RECON</h1>
+          <div id="potential-score-badge" style="font-family: var(--font-mono); font-size: 0.95rem; color: var(--text-secondary); margin-top: 0.5rem;">
+            Potential Score: 100 / 100 PTS
+          </div>
+        </div>
+
+        <div class="challenge-stats-pills">
+          <div class="pill-stat" style="color: var(--neon-green);">
+            <span>Base: <strong>100 PTS</strong></span>
+          </div>
+          <div class="pill-stat" style="color: var(--neon-amber);">
+            <span>🟡 <strong>Intermediate (3 Hints)</strong></span>
+          </div>
+          <span id="challenge-status-badge" class="status-badge available">⚡ ACTIVE MISSION</span>
+        </div>
+      </div>
+
+      <p style="color: var(--text-secondary); margin-top: 1rem; font-size: 1rem;">
+        <strong>Mission Briefing:</strong> The station engineers wanted to prevent search engine spiders and web crawlers from indexing their private administrative portals. 
+        They placed the confidential directory paths inside a public crawler policy file (<code>robots.txt</code>)! 
+        Perform web reconnaissance by requesting <code>/robots.txt</code>, discover the disallowed administrative path, and access the hidden vault to capture the flag!
+      </p>
+    </div>
+
+    <!-- Interactive Challenge Workspace Grid -->
+    <div class="challenge-workspace-grid">
+      
+      <!-- Directory Recon Scanner -->
+      <div>
+        <div class="terminal-window">
+          <div class="terminal-header">
+            <div class="terminal-dots">
+              <span class="terminal-dot dot-red"></span>
+              <span class="terminal-dot dot-yellow"></span>
+              <span class="terminal-dot dot-green"></span>
+            </div>
+            <div class="terminal-title">RECON_BROWSER // HTTP_DIRECTORY_PROBER</div>
+            <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--neon-cyan);">PORTAL: TARGET_HOST</div>
+          </div>
+
+          <div class="terminal-content">
+            <!-- Simulated URL Navigator Bar -->
+            <div style="margin-bottom: 1.25rem;">
+              <label for="recon-path-input" class="form-label" style="font-size: 0.85rem;">Target Server Path</label>
+              <div style="display: flex; gap: 0.5rem;">
+                <span style="background: rgba(0, 240, 255, 0.1); border: 1px solid var(--border-subtle); color: var(--neon-cyan); padding: 0.75rem 0.85rem; border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 0.85rem;">
+                  https://station.nexus
+                </span>
+                <input type="text" id="recon-path-input" class="form-control" value="/" style="font-family: var(--font-mono); font-size: 0.9rem;" placeholder="/path or /robots.txt" autocomplete="off">
+                <button type="button" class="btn btn-cyan" id="btn-probe-path">Probe Path</button>
+              </div>
+
+              <!-- Quick reconnaissance buttons -->
+              <div style="display: flex; gap: 0.4rem; margin-top: 0.75rem; flex-wrap: wrap; align-items: center;">
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Quick Recon:</span>
+                <button type="button" class="btn btn-outline-cyan btn-sm recon-quick-btn" data-path="/">/</button>
+                <button type="button" class="btn btn-outline-cyan btn-sm recon-quick-btn" data-path="/about">/about</button>
+                <button type="button" class="btn btn-outline-amber btn-sm recon-quick-btn" data-path="/robots.txt">/robots.txt</button>
+                <button type="button" class="btn btn-outline-cyan btn-sm recon-quick-btn" data-path="/sitemap.xml">/sitemap.xml</button>
+              </div>
+            </div>
+
+            <!-- Server Response Status Bar -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-family: var(--font-mono); font-size: 0.8rem;">
+              <span style="color: var(--neon-cyan);">SERVER RESPONSE VIEW:</span>
+              <span id="recon-status-code" style="color: var(--neon-green);">HTTP 200 OK</span>
+            </div>
+
+            <!-- Response Content Window -->
+            <pre id="recon-response-view" style="background: #030509; border: 1px solid var(--border-subtle); padding: 1rem; border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 0.85rem; color: var(--neon-green); min-height: 180px; max-height: 240px; overflow-y: auto; white-space: pre-wrap;"></pre>
+
+            <!-- Discovered Secret Vault Banner (Shows when navigating to secret directory) -->
+            <div id="recon-secret-banner" style="margin-top: 1.25rem; display: none; background: rgba(0, 255, 136, 0.15); border: 1px solid var(--border-green); padding: 1.25rem; border-radius: var(--radius-sm);">
+              <div style="color: var(--neon-green); font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem;">
+                🔓 [HIDDEN DIRECTORY ACCESSED!] Disallowed Administrative Vault Discovered!
+              </div>
+              <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                By inspecting the public <code>robots.txt</code> file, you located the unlinked administrative portal. Here is your mission flag:
+              </p>
+              <div style="background: #000; padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px dashed var(--neon-green); display: flex; justify-content: space-between; align-items: center;">
+                <code id="extracted-flag" style="color: var(--neon-green); font-weight: 700; font-size: 1.05rem;">FLAG{robots_recon_master}</code>
+                <button class="btn btn-outline-cyan btn-sm" id="btn-copy-flag" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;">
+                  📋 Auto-Fill
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Challenge Sidebar -->
+      <div class="challenge-sidebar">
+        <!-- Flag Submission Box -->
+        <div class="flag-submission-card">
+          <h3 class="flag-box-title">🚩 SUBMIT MISSION FLAG</h3>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            Enter the recovered flag token from the hidden administrative vault:
+          </p>
+
+          <form id="flag-submit-form" class="flag-form">
+            <input type="text" id="flag-input" class="flag-input" placeholder="FLAG{...}" autocomplete="off" required>
+            <button type="submit" class="btn btn-cyan" id="flag-submit-btn">Submit</button>
+          </form>
+
+          <div id="flag-feedback" class="flag-feedback"></div>
+        </div>
+
+        <!-- Hints System -->
+        <div class="hints-card">
+          <div class="hints-header">
+            <h3 class="hints-title">💡 PROGRESSIVE HINTS</h3>
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">Points penalty per hint</span>
+          </div>
+
+          <div id="hints-accordion"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Educational Debriefing Container -->
+    <div id="educational-debrief-container"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">CYBERQUEST <span>ARENA</span></div>
+      <p class="footer-copyright">© 2026 CyberQuest Arena. Educational mini-hackathon platform.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../js/state.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/challenges.js"></script>
+
+  <!-- =========================================================================
+       INTENTIONAL EDUCATIONAL VULNERABILITY SCRIPT
+       Challenge 5: Robots.txt & Hidden Directory Reconnaissance
+       Notice how confidential paths are openly exposed inside robots.txt!
+       ========================================================================= -->
+  <script>
+    // Simulated web server virtual directory structure
+    const VIRTUAL_SERVER_ROUTES = {
+      "/": {
+        status: "HTTP 200 OK",
+        statusColor: "var(--neon-green)",
+        content: `<!DOCTYPE html>
+<html>
+  <head><title>Station Nexus Public Portal</title></head>
+  <body>
+    <h1>Welcome to Station Nexus</h1>
+    <p>Public relay operational. All unauthorized access is prohibited.</p>
+    <nav>
+      <a href="/about">About Us</a> | <a href="/status">System Status</a>
+    </nav>
+  </body>
+</html>`
+      },
+
+      "/about": {
+        status: "HTTP 200 OK",
+        statusColor: "var(--neon-green)",
+        content: `Station Nexus Cybernetics Division
+Operational since 2026.
+Providing orbital network communication and cybersecurity services.`
+      },
+
+      // ❌ VULNERABILITY: Publicly accessible robots.txt lists sensitive hidden paths!
+      "/robots.txt": {
+        status: "HTTP 200 OK",
+        statusColor: "var(--neon-green)",
+        content: `# Robots Exclusion Protocol for Station Nexus Mainframe
+# Web crawlers and search engine indexing bots must obey these directives:
+
+User-agent: *
+Disallow: /classified_override_vault/     # <-- RESTRICTED: Do NOT index administrative override zone!
+Disallow: /internal_backup_core/          # <-- RESTRICTED: Maintenance backups
+Disallow: /temp_logs_archive/
+
+# Contact webmaster@station.nexus for crawler whitelist inquiries.`
+      },
+
+      "/sitemap.xml": {
+        status: "HTTP 200 OK",
+        statusColor: "var(--neon-green)",
+        content: `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://station.nexus/</loc><priority>1.0</priority></url>
+  <url><loc>https://station.nexus/about</loc><priority>0.8</priority></url>
+  <url><loc>https://station.nexus/status</loc><priority>0.5</priority></url>
+</urlset>`
+      },
+
+      // The hidden administrative directory disclosed via robots.txt
+      "/classified_override_vault": {
+        isSecret: true,
+        status: "HTTP 200 OK (CONFIDENTIAL ACCESS)",
+        statusColor: "var(--neon-magenta)",
+        content: `=================================================================
+🔒 CLASSIFIED ADMINISTRATIVE OVERRIDE VAULT — CLEARANCE CONFIRMED
+=================================================================
+
+[ALERT] DIRECTORY ACCESSED DIRECTLY VIA RECONNAISSANCE!
+Warning: Developers assumed robots.txt prevented human visitors.
+
+MISSION RECON TOKEN:
+FLAG{robots_recon_master}
+
+System Status: Core Overdrive Active.
+Audit Log: Record ID #99201 marked as DISCLOSED.`
+      }
+    };
+
+    /**
+     * Simulated HTTP Path Prober
+     */
+    function probePath(path) {
+      let clean = (path || '/').trim();
+      if (!clean.startsWith('/')) clean = '/' + clean;
+      if (clean.length > 1 && clean.endsWith('/')) clean = clean.slice(0, -1);
+
+      const responseView = document.getElementById('recon-response-view');
+      const statusCode = document.getElementById('recon-status-code');
+      const secretBanner = document.getElementById('recon-secret-banner');
+
+      const routeData = VIRTUAL_SERVER_ROUTES[clean] || VIRTUAL_SERVER_ROUTES[clean + '/'];
+
+      if (routeData) {
+        statusCode.textContent = routeData.status;
+        statusCode.style.color = routeData.statusColor;
+        responseView.textContent = routeData.content;
+
+        if (routeData.isSecret) {
+          if (secretBanner) secretBanner.style.display = 'block';
+          if (window.GameEngine) window.GameEngine.playSound('success');
+        } else {
+          if (secretBanner) secretBanner.style.display = 'none';
+        }
+      } else {
+        statusCode.textContent = 'HTTP 404 NOT FOUND';
+        statusCode.style.color = 'var(--neon-magenta)';
+        responseView.textContent = `404 NOT FOUND: The requested path '${clean}' does not exist on this server.\n\nSuggestion: Probe standard recon files like '/robots.txt' or '/sitemap.xml' to discover hidden paths!`;
+        if (secretBanner) secretBanner.style.display = 'none';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      window.initChallengePage('authorization');
+
+      const pathInput = document.getElementById('recon-path-input');
+      const probeBtn = document.getElementById('btn-probe-path');
+      const copyBtn = document.getElementById('btn-copy-flag');
+      const flagInput = document.getElementById('flag-input');
+
+      // Initial request to root
+      probePath('/');
+
+      if (probeBtn && pathInput) {
+        probeBtn.addEventListener('click', () => {
+          probePath(pathInput.value);
+        });
+        pathInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            probePath(pathInput.value);
+          }
+        });
+      }
+
+      document.querySelectorAll('.recon-quick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (pathInput) {
+            pathInput.value = btn.dataset.path;
+            probePath(btn.dataset.path);
+          }
+        });
+      });
+
+      if (copyBtn && flagInput) {
+        copyBtn.addEventListener('click', () => {
+          flagInput.value = 'FLAG{robots_recon_master}';
+          window.showToast('FLAG COPIED', 'Flag auto-filled into the submission form!', 'info');
+        });
+      }
+    });
+  </script>
+</body>
+</html>

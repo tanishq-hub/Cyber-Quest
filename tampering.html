@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission 08: CyberVault Procurement — CyberQuest Arena</title>
+  <meta name="description" content="Mission 08: Client-Side Parameter & Price Tampering intermediate web security challenge.">
+  
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="scanline-overlay"></div>
+  <canvas id="cyber-canvas"></canvas>
+
+  <header>
+    <nav class="navbar" aria-label="Main Navigation">
+      <a href="../index.html" class="nav-brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">CYBERQUEST <span>ARENA</span></div>
+        <span class="brand-badge">MISSION 08</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="../index.html" class="nav-link">Home</a></li>
+        <li><a href="../dashboard.html" class="nav-link active">Missions</a></li>
+        <li><a href="../leaderboard.html" class="nav-link">Live Leaderboard</a></li>
+        <li><a href="../register.html" class="nav-link">Registration</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="../dashboard.html" class="player-hud-pill" id="hud-player-badge" title="View Mission Dashboard">
+          <span class="player-avatar">🛡️</span>
+          <div class="player-info">
+            <span class="player-handle hud-player-handle">Team</span>
+            <span class="player-score hud-player-score">0 / 900 PTS</span>
+          </div>
+        </a>
+
+        <div class="player-hud-pill" style="border-color: var(--neon-amber); color: var(--neon-amber);" title="Elapsed Time">
+          <span>⏱️</span>
+          <span class="hud-hackathon-timer" style="font-family: var(--font-mono); font-weight: 700; font-size: 0.8rem;">00:00</span>
+        </div>
+
+        <button class="btn-icon-hud" id="sound-toggle-btn" aria-label="Toggle sound" title="Audio">🔊</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="challenge-view-layout">
+      
+      <!-- Challenge Overview Card -->
+      <section class="cyber-card cyber-card-clipped" style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+          <div>
+            <span class="mission-code">MSN-08</span>
+            <span class="card-vuln-tag" style="background: rgba(255, 0, 85, 0.15); color: var(--neon-magenta); border-color: rgba(255, 0, 85, 0.4);">Parameter Tampering</span>
+            <span class="meta-diff" style="color: var(--neon-magenta); font-weight: 800; margin-left: 0.5rem;">🔴 [ Advanced (3 Hints) ]</span>
+            <div id="potential-score-badge" style="font-family: var(--font-mono); font-size: 0.95rem; color: var(--text-secondary); margin-top: 0.5rem;">
+              Potential Score: 100 / 100 PTS
+            </div>
+          </div>
+          <span class="status-badge available" id="challenge-status-badge">⚡ ACTIVE MISSION</span>
+        </div>
+
+        <h1 class="form-title" style="font-size: 2rem; color: #fff; margin-bottom: 0.5rem;">
+          CYBERVAULT PROCUREMENT
+        </h1>
+
+        <p style="color: var(--text-secondary); line-height: 1.7; font-size: 1rem;">
+          The CyberVault Armory hosts military-grade decryptor modules. Your current recruit wallet holds exactly <strong>50 Credits</strong>, but the coveted <em>Orbital Flag Decryptor Core</em> is priced at <strong>5,000 Credits</strong>, and the checkout button is disabled.
+          Inspect the DOM elements in browser Developer Tools (<kbd>F12</kbd>), locate the hidden transaction parameters, tamper with the price/discount values, and complete the unauthorized purchase!
+        </p>
+
+        <div style="margin-top: 1rem; background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: var(--radius-sm); padding: 0.85rem 1.25rem;">
+          <div style="font-family: var(--font-heading); font-size: 0.85rem; color: var(--neon-cyan); margin-bottom: 0.3rem;">🎯 MISSION OBJECTIVES</div>
+          <ul style="font-size: 0.85rem; color: var(--text-muted); padding-left: 1.2rem; line-height: 1.6;">
+            <li>Inspect the purchase form below using browser DevTools Elements tab</li>
+            <li>Identify the hidden input elements: <code>id="item-price"</code> and <code>id="item-discount"</code></li>
+            <li>Modify the values so that <code>(Price - Discount) &lt;= 50 Credits</code></li>
+            <li>Remove the <code>disabled</code> attribute from the purchase button and click to execute the order</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Armory Store Sandbox Interface -->
+      <section class="cyber-card" style="margin-bottom: 2.5rem; background: rgba(10, 14, 26, 0.95);">
+        
+        <!-- Wallet Bar -->
+        <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(7, 10, 18, 0.9); padding: 1rem 1.5rem; border-bottom: 1px solid var(--border-subtle);">
+          <div style="font-family: var(--font-heading); color: #fff; font-size: 1.1rem;">
+            🛒 CYBERVAULT ARMORY STORE
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem; background: rgba(0, 240, 255, 0.1); border: 1px solid var(--border-cyan); padding: 0.35rem 0.85rem; border-radius: var(--radius-sm);">
+            <span style="color: var(--text-muted); font-size: 0.8rem; font-family: var(--font-mono);">YOUR WALLET:</span>
+            <strong style="color: var(--neon-green); font-family: var(--font-mono); font-size: 1rem;" id="user-wallet-balance">50 CREDITS</strong>
+          </div>
+        </div>
+
+        <div style="padding: 1.75rem;">
+          
+          <!-- Item Card -->
+          <div class="cyber-card" style="background: rgba(14, 20, 36, 0.7); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; md-flex-row; gap: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <span class="status-badge" style="background: rgba(255, 0, 85, 0.15); color: var(--neon-magenta); border: 1px solid var(--border-magenta); font-size: 0.7rem;">CLASSIFIED HARDWARE</span>
+                <h3 style="font-family: var(--font-heading); color: #fff; font-size: 1.4rem; margin: 0.35rem 0;">Orbital Flag Decryptor Core Key</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 520px; line-height: 1.6;">
+                  High-yield quantum cryptographic extraction device. Unlocks classified mission tokens upon procurement verification.
+                </p>
+              </div>
+
+              <div style="text-align: right;">
+                <div style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">STORE LIST PRICE</div>
+                <div style="font-family: var(--font-heading); font-size: 1.8rem; color: var(--neon-amber); font-weight: 800;">
+                  5,000 <span style="font-size: 0.9rem; color: var(--text-muted);">CR</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Vulnerable Checkout Form -->
+            <form id="procurement-form" style="border-top: 1px solid rgba(255,255,255,0.06); padding-top: 1.25rem; margin-top: 0.5rem;">
+              
+              <!-- Educational Hidden Parameters for Students to Tamper -->
+              <input type="hidden" id="item-id" name="item_id" value="ORBITAL-KEY-99">
+              <input type="hidden" id="item-price" name="price" value="5000">
+              <input type="hidden" id="item-discount" name="discount" value="0">
+
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted);">
+                  Status: <span id="checkout-eligibility" style="color: var(--neon-magenta); font-weight: 700;">Insufficient Balance (-4,950 CR needed)</span>
+                </div>
+
+                <!-- Disabled Button -->
+                <button type="submit" class="btn btn-magenta btn-md" id="btn-purchase-item" disabled style="min-width: 220px;">
+                  🔒 Purchase (5,000 Credits)
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Transaction Receipt Terminal -->
+          <div id="procurement-receipt-terminal" style="margin-top: 1.5rem; background: #050811; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1.25rem; font-family: var(--font-mono); font-size: 0.85rem; min-height: 90px; line-height: 1.7; color: var(--text-secondary);">
+            <div style="color: var(--text-muted);">$ Awaiting transaction dispatch from armory checkout form...</div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Hints Accordion -->
+      <section class="cyber-card" style="margin-bottom: 2.5rem;">
+        <div class="section-header" style="margin-bottom: 1rem;">
+          <div class="section-title-wrap">
+            <span class="section-tag" style="color: var(--neon-amber);">Tactical Intel</span>
+            <h2 class="section-title" style="font-size: 1.4rem;">MISSION HINTS</h2>
+          </div>
+          <span style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted);">-20 PTS PER HINT</span>
+        </div>
+        <div id="hints-accordion"></div>
+      </section>
+
+      <!-- Flag Submission Section -->
+      <section class="cyber-card cyber-card-clipped" style="border-color: var(--border-active);">
+        <div class="form-header">
+          <span class="section-tag">Verification Portal</span>
+          <h2 class="form-title" style="font-size: 1.5rem;">SUBMIT MISSION FLAG</h2>
+          <p class="form-subtitle">Enter the recovered flag sequence to secure +100 points for your team.</p>
+        </div>
+
+        <form id="flag-submit-form">
+          <div class="flag-input-group">
+            <input type="text" id="flag-input" class="form-control flag-input" placeholder="FLAG{...}" autocomplete="off" required>
+            <button type="submit" class="btn btn-cyan btn-lg">Submit Flag →</button>
+          </div>
+          <div id="flag-feedback" class="flag-feedback" style="display: none;"></div>
+        </form>
+      </section>
+
+      <!-- Educational Debrief Container (Shows upon solve) -->
+      <div id="educational-debrief-container" style="margin-top: 2rem;"></div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">CYBERQUEST <span>ARENA</span></div>
+      <p class="footer-copyright">© 2026 CyberQuest Arena. Mission 08: CyberVault Procurement.</p>
+    </div>
+  </footer>
+
+  <script src="../js/state.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/challenges.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const challengeId = 'tampering';
+      initChallengePage(challengeId);
+
+      const form = document.getElementById('procurement-form');
+      const receiptTerm = document.getElementById('procurement-receipt-terminal');
+      const userBalance = 50;
+
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+
+          const priceInput = document.getElementById('item-price');
+          const discountInput = document.getElementById('item-discount');
+          const itemIdInput = document.getElementById('item-id');
+
+          const submittedPrice = parseFloat(priceInput ? priceInput.value : 5000);
+          const submittedDiscount = parseFloat(discountInput ? discountInput.value : 0);
+          const finalCost = Math.max(0, submittedPrice - submittedDiscount);
+
+          receiptTerm.innerHTML = `<div style="color: var(--neon-cyan);">$ [PROCESSING ORDER] Item: ${itemIdInput?.value || 'UNKNOWN'} | Charged Price: ${submittedPrice} CR | Applied Discount: ${submittedDiscount} CR...</div>`;
+
+          setTimeout(() => {
+            if (finalCost <= userBalance) {
+              const remaining = userBalance - finalCost;
+              receiptTerm.innerHTML = `
+                <div style="color: var(--neon-green); font-weight: 700;">
+                  [TRANSACTION APPROVED] Order #CYBER-99824 Verified!<br>
+                  Total Deducted: ${finalCost} Credits (Remaining Balance: ${remaining} Credits)<br>
+                  Decryption payload delivered successfully. Recovered Flag Sequence:<br>
+                  <span style="font-size: 1.15rem; color: #fff; background: rgba(0,255,136,0.2); padding: 0.2rem 0.6rem; border-radius: 4px; display: inline-block; margin-top: 0.5rem;">FLAG{parameter_tampering_master}</span>
+                </div>
+              `;
+              if (window.GameEngine) window.GameEngine.playSound('success');
+            } else {
+              receiptTerm.innerHTML = `
+                <div style="color: var(--neon-magenta);">
+                  [TRANSACTION REJECTED] Total Cost (${finalCost} CR) exceeds current wallet balance (${userBalance} CR).<br>
+                  Transaction aborted by client billing check.
+                </div>
+              `;
+              if (window.GameEngine) window.GameEngine.playSound('error');
+            }
+          }, 350);
+        });
+      }
+    });
+  </script>
+</body>
+</html>

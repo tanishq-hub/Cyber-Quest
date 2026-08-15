@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Player Profile — CyberQuest Arena</title>
+  <meta name="description" content="View and configure your CyberQuest Arena hacker identity, avatar, clearance rank, and mission completion statistics.">
+  
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="scanline-overlay"></div>
+  <canvas id="cyber-canvas"></canvas>
+
+  <header>
+    <nav class="navbar" aria-label="Main Navigation">
+      <a href="index.html" class="nav-brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">CYBERQUEST <span>ARENA</span></div>
+        <span class="brand-badge">AGENT DOSSIER</span>
+      </a>
+
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation menu" id="mobile-toggle-btn">☰</button>
+
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="dashboard.html" class="nav-link">Missions</a></li>
+        <li><a href="register.html" class="nav-link">Registration</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="dashboard.html" class="player-hud-pill" id="hud-player-badge">
+          <span class="player-avatar hud-player-avatar">🛡️</span>
+          <div class="player-info">
+            <span class="player-handle hud-player-handle">Team</span>
+            <span class="player-score hud-player-score">0 PTS</span>
+          </div>
+        </a>
+        <button class="btn-icon-hud" id="sound-toggle-btn" aria-label="Toggle sound" title="Audio">🔊</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div style="max-width: 800px; margin: 0 auto;">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <span class="section-tag">Agent Identification</span>
+          <h1 class="section-title">PLAYER PROFILE</h1>
+        </div>
+        <a href="dashboard.html" class="btn btn-outline-cyan btn-sm">← Back to Missions</a>
+      </div>
+
+      <div class="cyber-card cyber-card-clipped" style="margin-bottom: 2rem;">
+        <div style="display: flex; gap: 2rem; align-items: center; flex-wrap: wrap;">
+          <div style="width: 90px; height: 90px; background: rgba(7, 10, 18, 0.9); border: 2px solid var(--neon-cyan); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 3rem; box-shadow: 0 0 15px var(--neon-cyan-glow);">
+            <span id="profile-player-avatar">⚡</span>
+          </div>
+
+          <div style="flex: 1;">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <h2 id="profile-player-handle" style="font-family: var(--font-heading); font-size: 1.8rem; color: #fff;">
+                CYBER_RECRUIT
+              </h2>
+              <span id="profile-player-role" class="status-badge available">PLAYER</span>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 0.95rem; margin-top: 0.25rem;">
+              AppSec Candidate • Terminal clearance level: Basic
+            </p>
+          </div>
+        </div>
+
+        <div class="hero-stats-grid" style="margin-top: 2rem;">
+          <div class="stat-card">
+            <div class="stat-value" id="profile-player-score">0 PTS</div>
+            <div class="stat-label">Total Score</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="profile-missions-solved">0 / 6 CLEARED</div>
+            <div class="stat-label">Missions Solved</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="cyber-card">
+        <h3 style="font-family: var(--font-heading); font-size: 1.2rem; color: var(--neon-cyan); margin-bottom: 1rem;">
+          AGENT IDENTITY SETTINGS
+        </h3>
+
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <a href="register.html" class="btn btn-outline-cyan">
+            🔄 Switch Alias / Avatar
+          </a>
+          <button class="btn btn-outline-magenta btn-reset-progress">
+            ⚠️ Reset All Progress
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">CYBERQUEST <span>ARENA</span></div>
+      <p class="footer-copyright">© 2026 CyberQuest Arena. Educational mini-hackathon platform.</p>
+    </div>
+  </footer>
+
+  <script src="js/state.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

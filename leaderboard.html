@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Competition Leaderboard — CyberQuest Arena</title>
+  <meta name="description" content="Live CTF scoreboard for the CyberQuest Arena multi-lab hackathon competition.">
+  
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="scanline-overlay"></div>
+  <canvas id="cyber-canvas"></canvas>
+
+  <!-- HUD Navigation -->
+  <header>
+    <nav class="navbar" aria-label="Main Navigation">
+      <a href="index.html" class="nav-brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">CYBERQUEST <span>ARENA</span></div>
+        <span class="brand-badge">CTF SCOREBOARD</span>
+      </a>
+
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation menu" id="mobile-toggle-btn">☰</button>
+
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="dashboard.html" class="nav-link">Missions</a></li>
+        <li><a href="leaderboard.html" class="nav-link active">Live Leaderboard</a></li>
+        <li><a href="register.html" class="nav-link">Register Team</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="dashboard.html" class="player-hud-pill" id="hud-player-badge">
+          <span class="player-avatar">🛡️</span>
+          <div class="player-info">
+            <span class="player-handle hud-team-name">Team</span>
+            <span class="player-score hud-team-score">0 PTS</span>
+          </div>
+        </a>
+
+        <!-- Live Timer Badge -->
+        <div class="player-hud-pill" style="border-color: var(--neon-amber); color: var(--neon-amber);" title="Hackathon Elapsed Time">
+          <span>⏱️</span>
+          <span class="hud-hackathon-timer" style="font-family: var(--font-mono); font-weight: 700; font-size: 0.8rem;">00:00</span>
+        </div>
+
+        <button class="btn-icon-hud" id="sound-toggle-btn" aria-label="Toggle sound" title="Audio">🔊</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    
+    <!-- 6. Live Competition Status Header Banner -->
+    <section class="cyber-card cyber-card-clipped" style="margin-top: 1rem; margin-bottom: 2rem; background: linear-gradient(135deg, rgba(14, 20, 36, 0.95), rgba(7, 10, 18, 0.95)); border-color: var(--neon-green);">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+        
+        <div>
+          <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(0, 255, 136, 0.15); border: 1px solid var(--border-green); padding: 0.35rem 0.85rem; border-radius: 50px; margin-bottom: 0.5rem;">
+            <span class="status-dot" style="background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green);"></span>
+            <span style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 800; color: var(--neon-green); letter-spacing: 1px;">
+              🟢 LIVE COMPETITION IN PROGRESS
+            </span>
+          </div>
+          <h1 style="font-family: var(--font-heading); font-size: 2.2rem; color: #fff; text-transform: uppercase;">
+            CYBERQUEST ARENA SCOREBOARD
+          </h1>
+        </div>
+
+        <!-- Live Competition Metric Counters -->
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <div style="background: rgba(7, 10, 18, 0.85); border: 1px solid var(--border-subtle); padding: 0.75rem 1.25rem; border-radius: var(--radius-sm); text-align: center; min-width: 130px;">
+            <div style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase;">Teams Registered</div>
+            <div id="live-registered-count" style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--neon-cyan); font-weight: 800;">
+              0 / 20
+            </div>
+          </div>
+
+          <div style="background: rgba(7, 10, 18, 0.85); border: 1px solid var(--border-subtle); padding: 0.75rem 1.25rem; border-radius: var(--radius-sm); text-align: center; min-width: 140px;">
+            <div style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase;">Challenges Completed</div>
+            <div id="live-completed-count" style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--neon-green); font-weight: 800;">
+              0
+            </div>
+          </div>
+
+          <div style="background: rgba(7, 10, 18, 0.85); border: 1px solid var(--neon-amber); padding: 0.75rem 1.25rem; border-radius: var(--radius-sm); text-align: center; min-width: 120px;">
+            <div style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--neon-amber); text-transform: uppercase;">Last Updated</div>
+            <div id="live-last-updated" style="font-family: var(--font-mono); font-size: 1.2rem; color: var(--neon-amber); font-weight: 700;">
+              --:--:--
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 4. Ranked CTF Scoreboard Table -->
+    <section class="leaderboard-card" style="margin-bottom: 2.5rem;">
+      <div id="leaderboard-empty-state" style="display: none;"></div>
+
+      <div id="leaderboard-table-wrap">
+        <div class="leaderboard-controls">
+          <div class="search-input-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="leaderboard-search" class="search-input" placeholder="Search team name, Lab, or Team ID...">
+          </div>
+
+          <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+            <a href="register.html" class="btn btn-outline-magenta btn-sm">
+              + Register Team
+            </a>
+            <a href="dashboard.html" class="btn btn-cyan btn-sm">
+              ⚡ Solve Missions
+            </a>
+          </div>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table class="cyber-table">
+            <thead>
+              <tr>
+                <th style="width: 90px;">Rank</th>
+                <th>Team</th>
+                <th style="width: 140px;">Lab</th>
+                <th style="text-align: right; width: 130px;">Solved</th>
+                <th style="text-align: right; width: 140px;">Score</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-table-body">
+              <!-- Dynamic Ranked Rows rendered by js/leaderboard.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Lab & Team Overview (Labs 1 through 5) -->
+    <section style="margin-bottom: 2.5rem;">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <span class="section-tag">Facility Telemetry</span>
+          <h2 class="section-title">LAB & TEAM OVERVIEW</h2>
+        </div>
+        <div style="display: flex; gap: 0.75rem; align-items: center;">
+          <span style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted);">
+            5 Computer Labs • 4 Team Pods each (20 Spots)
+          </span>
+        </div>
+      </div>
+
+      <div id="lab-overview-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem;">
+        <!-- Dynamically rendered Lab 1 to 5 status cards -->
+      </div>
+    </section>
+
+    <!-- 8. Competition Rules Section -->
+    <section>
+      <div class="cyber-card cyber-card-clipped" style="background: rgba(10, 14, 26, 0.9);">
+        <div class="section-tag" style="color: var(--neon-amber);">Official Protocol</div>
+        <h2 style="font-family: var(--font-heading); font-size: 1.5rem; color: #fff; margin: 0.4rem 0 1rem;">
+          COMPETITION RULES
+        </h2>
+
+        <ul style="font-size: 0.95rem; color: var(--text-secondary); padding-left: 1.4rem; line-height: 1.9;">
+          <li><strong>9 Total Missions:</strong> 🟢 4 Beginner (400 pts) • 🟡 3 Intermediate (300 pts) • 🔴 2 Advanced (200 pts) = <strong>900 Max Points</strong>.</li>
+          <li><strong>Base Points:</strong> Each mission is worth 100 base points.</li>
+          <li><strong>Hint System:</strong> Sequential unlocking applied only when confirmed. Beginner has 2 hints max (-25, -50); Intermediate & Advanced have 3 hints (-25, -50, -75). Minimum score is 50 pts (Beginner) or 25 pts (Int/Adv).</li>
+          <li><strong>Live Leaderboard Ranking:</strong> 
+            <ol style="padding-left: 1.2rem; margin-top: 0.25rem;">
+              <li><strong>Total Score:</strong> Teams with higher actual earned points rank higher.</li>
+              <li><strong>Problems Solved:</strong> If scores are equal, more solved missions rank higher.</li>
+              <li><strong>Solve Time:</strong> If scores and solved counts are equal, earlier solve timestamp wins the tie-breaker.</li>
+            </ol>
+          </li>
+          <li><strong>One team can occupy only one lab/team slot.</strong> Each lab supports a maximum of 4 simultaneous teams.</li>
+          <li><strong>The team with the highest final ranking wins the hackathon!</strong></li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">CYBERQUEST <span>ARENA</span></div>
+      <p class="footer-copyright">© 2026 CyberQuest Arena. Multi-Lab CTF Hackathon Platform.</p>
+    </div>
+  </footer>
+
+  <script src="js/state.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/leaderboard.js"></script>
+</body>
+</html>

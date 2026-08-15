@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission 02: Subnet Shadow — CyberQuest Arena</title>
+  <meta name="description" content="Mission 02 — Hidden Information in Source Code challenge in CyberQuest Arena.">
+  
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="scanline-overlay"></div>
+  <canvas id="cyber-canvas"></canvas>
+
+  <header>
+    <nav class="navbar" aria-label="Main Navigation">
+      <a href="../index.html" class="nav-brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">CYBERQUEST <span>ARENA</span></div>
+        <span class="brand-badge">MISSION 02</span>
+      </a>
+
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation menu" id="mobile-toggle-btn">☰</button>
+
+      <ul class="nav-links">
+        <li><a href="../index.html" class="nav-link">Home</a></li>
+        <li><a href="../dashboard.html" class="nav-link active">Missions</a></li>
+        <li><a href="../leaderboard.html" class="nav-link">Live Leaderboard</a></li>
+        <li><a href="../register.html" class="nav-link">Registration</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="../dashboard.html" class="player-hud-pill" id="hud-player-badge" title="View Team Dashboard">
+          <span class="player-avatar">🛡️</span>
+          <div class="player-info">
+            <span class="player-handle hud-player-handle">Team</span>
+            <span class="player-score hud-player-score">0 / 900 PTS</span>
+          </div>
+        </a>
+
+        <!-- Live Timer Badge -->
+        <div class="player-hud-pill" style="border-color: var(--neon-amber); color: var(--neon-amber);" title="Hackathon Elapsed Time">
+          <span>⏱️</span>
+          <span class="hud-hackathon-timer" style="font-family: var(--font-mono); font-weight: 700; font-size: 0.8rem;">00:00</span>
+        </div>
+
+        <button class="btn-icon-hud" id="sound-toggle-btn" aria-label="Toggle sound" title="Audio">🔊</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Challenge Header -->
+    <div class="challenge-header-card">
+      <div class="challenge-breadcrumbs">
+        <a href="../dashboard.html">Missions</a> / <span>Mission 02 — Subnet Shadow</span>
+      </div>
+
+      <div class="challenge-title-area">
+        <div>
+          <span class="card-vuln-tag" style="background: rgba(0, 255, 136, 0.1); color: var(--neon-green); border-color: rgba(0, 255, 136, 0.3);">Vulnerability: Hidden Info in Source</span>
+          <h1 class="challenge-h1">MISSION 02 — SUBNET SHADOW</h1>
+          <div id="potential-score-badge" style="font-family: var(--font-mono); font-size: 0.95rem; color: var(--text-secondary); margin-top: 0.5rem;">
+            Potential Score: 100 / 100 PTS
+          </div>
+        </div>
+
+        <div class="challenge-stats-pills">
+          <div class="pill-stat" style="color: var(--neon-green);">
+            <span>Base: <strong>100 PTS</strong></span>
+          </div>
+          <div class="pill-stat" style="color: var(--neon-green);">
+            <span>🟢 <strong>Beginner (2 Hints)</strong></span>
+          </div>
+          <span id="challenge-status-badge" class="status-badge available">⚡ ACTIVE MISSION</span>
+        </div>
+      </div>
+
+      <p style="color: var(--text-secondary); margin-top: 1rem; font-size: 1rem;">
+        <strong>Mission Briefing:</strong> The station engineers were in a hurry when launching this diagnostic substation. 
+        They left developer notes, legacy debug tags, and hidden variables right in the raw page source code! 
+        Right-click and choose <strong>"View Page Source"</strong> (<kbd>Ctrl+U</kbd>) or use the DevTools <strong>Elements / Inspector</strong> tab (<kbd>F12</kbd>) to recover the hidden flag.
+      </p>
+    </div>
+
+    <!-- Interactive Challenge Workspace Grid -->
+    <div class="challenge-workspace-grid">
+      
+      <!-- Diagnostic Node UI -->
+      <div>
+        <div class="terminal-window">
+          <div class="terminal-header">
+            <div class="terminal-dots">
+              <span class="terminal-dot dot-red"></span>
+              <span class="terminal-dot dot-yellow"></span>
+              <span class="terminal-dot dot-green"></span>
+            </div>
+            <div class="terminal-title">SUBNET_NODE_77 // DIAGNOSTIC_MONITOR</div>
+            <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--neon-green);">STATUS: ACTIVE</div>
+          </div>
+
+          <div class="terminal-content">
+            <div style="color: var(--neon-cyan); margin-bottom: 1rem;">
+              [SYSTEM] SUBSTATION DIAGNOSTICS CONSOLE<br>
+              All public telemetry parameters are displayed below.
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+              <div style="background: rgba(7, 10, 18, 0.8); border: 1px solid var(--border-subtle); padding: 0.75rem; border-radius: var(--radius-sm);">
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Core Frequency</div>
+                <div style="font-size: 1.1rem; color: var(--neon-green); font-weight: 700;">4.88 GHz</div>
+              </div>
+              <div style="background: rgba(7, 10, 18, 0.8); border: 1px solid var(--border-subtle); padding: 0.75rem; border-radius: var(--radius-sm);">
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Packet Routing</div>
+                <div style="font-size: 1.1rem; color: var(--neon-cyan); font-weight: 700;">OPTIMAL</div>
+              </div>
+            </div>
+
+            <div style="border: 1px dashed rgba(255, 255, 255, 0.15); padding: 1rem; border-radius: var(--radius-sm); font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">
+              <p>⚡ <strong>Notice:</strong> No secret flags are rendered visibly on this screen.</p>
+              <p style="margin-top: 0.5rem;">
+                To uncover the hidden data, inspect the underlying HTML markup, comments, and JavaScript context using your browser developer tools!
+              </p>
+            </div>
+
+            <!-- =========================================================================
+                 EDUCATIONAL VULNERABILITY 01: INTENTIONAL HTML COMMENT LEAK
+                 Students viewing page source will see this comment:
+                 ========================================================================= -->
+            <!-- 
+              [DEVELOPER NOTE - 2026-08-14]: 
+              TODO (Dev Ops): Remember to remove legacy maintenance keys before production release!
+              Emergency Diagnostic Flag Token: FLAG{source_code_hidden}
+            -->
+
+            <!-- =========================================================================
+                 EDUCATIONAL VULNERABILITY 02: HIDDEN DOM ELEMENT LEAK
+                 Hidden input field stashing sensitive data:
+                 ========================================================================= -->
+            <input type="hidden" id="legacy-debug-node" name="system_flag_stash" value="FLAG{source_code_hidden}">
+
+            <!-- Hidden container with display: none -->
+            <div id="deprecated-backup-vault" style="display: none; visibility: hidden;">
+              <span>INTERNAL_SECRET_FLAG=FLAG{source_code_hidden}</span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Challenge Sidebar -->
+      <div class="challenge-sidebar">
+        <!-- Flag Submission Box -->
+        <div class="flag-submission-card">
+          <h3 class="flag-box-title">🚩 SUBMIT MISSION FLAG</h3>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            Enter the recovered flag token from the source code:
+          </p>
+
+          <form id="flag-submit-form" class="flag-form">
+            <input type="text" id="flag-input" class="flag-input" placeholder="FLAG{...}" autocomplete="off" required>
+            <button type="submit" class="btn btn-cyan" id="flag-submit-btn">Submit</button>
+          </form>
+
+          <div id="flag-feedback" class="flag-feedback"></div>
+        </div>
+
+        <!-- Hints System -->
+        <div class="hints-card">
+          <div class="hints-header">
+            <h3 class="hints-title">💡 PROGRESSIVE HINTS</h3>
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">Points penalty per hint</span>
+          </div>
+
+          <div id="hints-accordion"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Educational Debriefing Container -->
+    <div id="educational-debrief-container"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">CYBERQUEST <span>ARENA</span></div>
+      <p class="footer-copyright">© 2026 CyberQuest Arena. Educational mini-hackathon platform.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../js/state.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/challenges.js"></script>
+
+  <!-- =========================================================================
+       EDUCATIONAL VULNERABILITY 03: GLOBAL JAVASCRIPT SCOPE LEAK
+       Inspectable directly in Browser Console via window.DIAGNOSTIC_SYS_VARS
+       ========================================================================= -->
+  <script>
+    // Global debug parameters unintentionally accessible to window scope
+    window.DIAGNOSTIC_SYS_VARS = {
+      build_version: "2.4.1-alpha",
+      environment: "production_staging",
+      debug_flag_token: "FLAG{source_code_hidden}" // <-- Inspectable via console!
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      window.initChallengePage('source');
+    });
+  </script>
+</body>
+</html>

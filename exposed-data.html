@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission 06: Neural Archive — CyberQuest Arena</title>
+  <meta name="description" content="Mission 06 — Exposed API & Internal Endpoints challenge in CyberQuest Arena.">
+  
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="scanline-overlay"></div>
+  <canvas id="cyber-canvas"></canvas>
+
+  <header>
+    <nav class="navbar" aria-label="Main Navigation">
+      <a href="../index.html" class="nav-brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">CYBERQUEST <span>ARENA</span></div>
+        <span class="brand-badge">MISSION 06</span>
+      </a>
+
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation menu" id="mobile-toggle-btn">☰</button>
+
+      <ul class="nav-links">
+        <li><a href="../index.html" class="nav-link">Home</a></li>
+        <li><a href="../dashboard.html" class="nav-link active">Missions</a></li>
+        <li><a href="../leaderboard.html" class="nav-link">Live Leaderboard</a></li>
+        <li><a href="../register.html" class="nav-link">Registration</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="../dashboard.html" class="player-hud-pill" id="hud-player-badge" title="View Team Dashboard">
+          <span class="player-avatar">🛡️</span>
+          <div class="player-info">
+            <span class="player-handle hud-player-handle">Team</span>
+            <span class="player-score hud-player-score">0 / 900 PTS</span>
+          </div>
+        </a>
+
+        <!-- Live Timer Badge -->
+        <div class="player-hud-pill" style="border-color: var(--neon-amber); color: var(--neon-amber);" title="Hackathon Elapsed Time">
+          <span>⏱️</span>
+          <span class="hud-hackathon-timer" style="font-family: var(--font-mono); font-weight: 700; font-size: 0.8rem;">00:00</span>
+        </div>
+
+        <button class="btn-icon-hud" id="sound-toggle-btn" aria-label="Toggle sound" title="Audio">🔊</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Challenge Header -->
+    <div class="challenge-header-card">
+      <div class="challenge-breadcrumbs">
+        <a href="../dashboard.html">Missions</a> / <span>Mission 06 — Neural Archive</span>
+      </div>
+
+      <div class="challenge-title-area">
+        <div>
+          <span class="card-vuln-tag" style="background: rgba(255, 184, 0, 0.1); color: var(--neon-amber); border-color: rgba(255, 184, 0, 0.3);">Vulnerability: API Exposure</span>
+          <h1 class="challenge-h1">MISSION 06 — NEURAL ARCHIVE</h1>
+          <div id="potential-score-badge" style="font-family: var(--font-mono); font-size: 0.95rem; color: var(--text-secondary); margin-top: 0.5rem;">
+            Potential Score: 100 / 100 PTS
+          </div>
+        </div>
+
+        <div class="challenge-stats-pills">
+          <div class="pill-stat" style="color: var(--neon-green);">
+            <span>Base: <strong>100 PTS</strong></span>
+          </div>
+          <div class="pill-stat" style="color: var(--neon-amber);">
+            <span>🟡 <strong>Intermediate (3 Hints)</strong></span>
+          </div>
+          <span id="challenge-status-badge" class="status-badge available">⚡ ACTIVE MISSION</span>
+        </div>
+      </div>
+
+      <p style="color: var(--text-secondary); margin-top: 1rem; font-size: 1rem;">
+        <strong>Mission Briefing:</strong> The station engineers deployed an interactive API testing interface for the archive mainframe. 
+        However, they bundled unindexed internal debug endpoints directly inside the frontend scripts and exposed the entire API routing schema in global scope! 
+        Open your browser Developer Tools (<kbd>F12</kbd>), inspect the <code>window.SYSTEM_API_CATALOG</code> or query the hidden debug endpoint to retrieve the leaked secret flag.
+      </p>
+    </div>
+
+    <!-- Interactive Challenge Workspace Grid -->
+    <div class="challenge-workspace-grid">
+      
+      <!-- API Explorer Console -->
+      <div>
+        <div class="terminal-window">
+          <div class="terminal-header">
+            <div class="terminal-dots">
+              <span class="terminal-dot dot-red"></span>
+              <span class="terminal-dot dot-yellow"></span>
+              <span class="terminal-dot dot-green"></span>
+            </div>
+            <div class="terminal-title">API_EXPLORER // NEURAL_ROUTER_V4</div>
+            <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--neon-cyan);">ENDPOINTS: EXPOSED</div>
+          </div>
+
+          <div class="terminal-content">
+            <!-- API Request Bar -->
+            <div style="margin-bottom: 1.25rem;">
+              <label for="api-endpoint-input" class="form-label" style="font-size: 0.85rem;">Target API Route</label>
+              <div style="display: flex; gap: 0.5rem;">
+                <span style="background: rgba(0, 240, 255, 0.1); border: 1px solid var(--border-subtle); color: var(--neon-cyan); padding: 0.75rem 0.85rem; border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700;">GET</span>
+                <input type="text" id="api-endpoint-input" class="form-control" value="/api/v1/status" style="font-family: var(--font-mono); font-size: 0.9rem;" autocomplete="off">
+                <button type="button" class="btn btn-cyan" id="btn-execute-api">Send Request</button>
+              </div>
+
+              <!-- Quick endpoints -->
+              <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; align-items: center;">
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Visible Endpoints:</span>
+                <button type="button" class="btn btn-outline-cyan btn-sm api-quick-btn" data-endpoint="/api/v1/status" style="font-size: 0.7rem; padding: 0.15rem 0.4rem;">/status</button>
+                <button type="button" class="btn btn-outline-cyan btn-sm api-quick-btn" data-endpoint="/api/v1/missions" style="font-size: 0.7rem; padding: 0.15rem 0.4rem;">/missions</button>
+              </div>
+            </div>
+
+            <!-- API Response Viewer Box -->
+            <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--neon-cyan); margin-bottom: 0.4rem; display: flex; justify-content: space-between;">
+              <span>RESPONSE PAYLOAD (JSON):</span>
+              <span id="api-status-code" style="color: var(--neon-green);">HTTP 200 OK</span>
+            </div>
+
+            <pre id="api-response-body" style="background: #030509; border: 1px solid var(--border-subtle); padding: 1rem; border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 0.85rem; color: var(--neon-green); min-height: 180px; max-height: 240px; overflow-y: auto; white-space: pre-wrap;"></pre>
+
+            <!-- Detected Leak Banner -->
+            <div id="api-leak-banner" style="margin-top: 1.25rem; display: none; background: rgba(0, 255, 136, 0.15); border: 1px solid var(--border-green); padding: 1.25rem; border-radius: var(--radius-sm);">
+              <div style="color: var(--neon-green); font-weight: 700; margin-bottom: 0.5rem;">
+                ⚡ [EXPOSED API LEAK DISCOVERED!] Secret Debug Vault Extracted!
+              </div>
+              <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                You uncovered the unindexed internal debug endpoint! Here is the mission flag:
+              </p>
+              <div style="background: #000; padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px dashed var(--neon-green); display: flex; justify-content: space-between; align-items: center;">
+                <code id="extracted-flag" style="color: var(--neon-green); font-weight: 700; font-size: 1.05rem;">FLAG{exposed_endpoint_leak}</code>
+                <button class="btn btn-outline-cyan btn-sm" id="btn-copy-flag" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;">
+                  📋 Auto-Fill
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Challenge Sidebar -->
+      <div class="challenge-sidebar">
+        <!-- Flag Submission Box -->
+        <div class="flag-submission-card">
+          <h3 class="flag-box-title">🚩 SUBMIT MISSION FLAG</h3>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            Enter the recovered flag token from the exposed API response:
+          </p>
+
+          <form id="flag-submit-form" class="flag-form">
+            <input type="text" id="flag-input" class="flag-input" placeholder="FLAG{...}" autocomplete="off" required>
+            <button type="submit" class="btn btn-cyan" id="flag-submit-btn">Submit</button>
+          </form>
+
+          <div id="flag-feedback" class="flag-feedback"></div>
+        </div>
+
+        <!-- Hints System -->
+        <div class="hints-card">
+          <div class="hints-header">
+            <h3 class="hints-title">💡 PROGRESSIVE HINTS</h3>
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">Points penalty per hint</span>
+          </div>
+
+          <div id="hints-accordion"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Educational Debriefing Container -->
+    <div id="educational-debrief-container"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">CYBERQUEST <span>ARENA</span></div>
+      <p class="footer-copyright">© 2026 CyberQuest Arena. Educational mini-hackathon platform.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../js/state.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/challenges.js"></script>
+
+  <!-- =========================================================================
+       INTENTIONAL EDUCATIONAL VULNERABILITY SCRIPT
+       Challenge 6: Exposed API & Internal Endpoints
+       Inspect window.SYSTEM_API_CATALOG in browser console to discover 
+       the unindexed classified endpoint!
+       ========================================================================= -->
+  <script>
+    // Fictional global API routing catalog exposed on client side
+    window.SYSTEM_API_CATALOG = {
+      base_url: "https://arena.cyberquest.internal",
+      registered_routes: [
+        {
+          path: "/api/v1/status",
+          scope: "PUBLIC",
+          description: "General heartbeat and uptime telemetry."
+        },
+        {
+          path: "/api/v1/missions",
+          scope: "PUBLIC",
+          description: "List of open training modules."
+        },
+        // ❌ VULNERABILITY: Internal administrative debug route leaked in client configuration!
+        {
+          path: "/api/v1/internal/debug_vault_dump",
+          scope: "RESTRICTED_DEBUG",
+          description: "Master debug override dump containing server state and developer keys.",
+          mockDataUri: "../assets/data/mock-endpoints.json"
+        }
+      ]
+    };
+
+    /**
+     * Simulated Client-Side API Router / Dispatcher
+     */
+    function querySimulatedEndpoint(route) {
+      const cleanRoute = (route || '').trim().toLowerCase();
+      const responseBox = document.getElementById('api-response-body');
+      const statusBox = document.getElementById('api-status-code');
+      const leakBanner = document.getElementById('api-leak-banner');
+
+      if (cleanRoute === '/api/v1/status') {
+        statusBox.textContent = 'HTTP 200 OK';
+        statusBox.style.color = 'var(--neon-green)';
+        responseBox.textContent = JSON.stringify({
+          status: "ONLINE",
+          server_time: new Date().toISOString(),
+          active_nodes: 24,
+          network_latency: "12ms",
+          health: "OPTIMAL"
+        }, null, 2);
+      } else if (cleanRoute === '/api/v1/missions') {
+        statusBox.textContent = 'HTTP 200 OK';
+        statusBox.style.color = 'var(--neon-green)';
+        responseBox.textContent = JSON.stringify({
+          active_curriculum: "Beginner Cybersecurity Hackathon",
+          total_missions: 6,
+          enrolled_recruits: 1420,
+          status: "PUBLIC_ACTIVE"
+        }, null, 2);
+      } else if (cleanRoute === '/api/v1/internal/debug_vault_dump' || cleanRoute.includes('debug_vault_dump') || cleanRoute.includes('mock-endpoints.json')) {
+        statusBox.textContent = 'HTTP 200 OK (INTERNAL OVERRIDE)';
+        statusBox.style.color = 'var(--neon-magenta)';
+        responseBox.textContent = JSON.stringify({
+          warning: "CONFIDENTIAL DEBUG DATA — ACCIDENTAL EXPOSURE DETECTED",
+          timestamp: new Date().toISOString(),
+          environment: "debug_staging_vault",
+          master_override_key: "FLAG{exposed_endpoint_leak}",
+          authorized_architect: "Commander Orion",
+          internal_state: {
+            firewall_bypass: true,
+            telemetry_trace: false
+          }
+        }, null, 2);
+        
+        if (leakBanner) leakBanner.style.display = 'block';
+        if (window.GameEngine) window.GameEngine.playSound('success');
+      } else {
+        statusBox.textContent = 'HTTP 404 NOT FOUND';
+        statusBox.style.color = 'var(--neon-magenta)';
+        responseBox.textContent = JSON.stringify({
+          error: "Endpoint not found",
+          message: `The requested route '${route}' does not exist on this gateway.`,
+          suggestion: "Inspect window.SYSTEM_API_CATALOG in browser console to view valid registered routes."
+        }, null, 2);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      window.initChallengePage('exposedData');
+
+      const executeBtn = document.getElementById('btn-execute-api');
+      const endpointInput = document.getElementById('api-endpoint-input');
+      const copyBtn = document.getElementById('btn-copy-flag');
+      const flagInput = document.getElementById('flag-input');
+
+      // Initial request
+      querySimulatedEndpoint('/api/v1/status');
+
+      if (executeBtn && endpointInput) {
+        executeBtn.addEventListener('click', () => {
+          querySimulatedEndpoint(endpointInput.value);
+        });
+        endpointInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            querySimulatedEndpoint(endpointInput.value);
+          }
+        });
+      }
+
+      document.querySelectorAll('.api-quick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (endpointInput) {
+            endpointInput.value = btn.dataset.endpoint;
+            querySimulatedEndpoint(btn.dataset.endpoint);
+          }
+        });
+      });
+
+      if (copyBtn && flagInput) {
+        copyBtn.addEventListener('click', () => {
+          flagInput.value = 'FLAG{exposed_endpoint_leak}';
+          window.showToast('FLAG COPIED', 'Flag auto-filled into the submission form!', 'info');
+        });
+      }
+    });
+  </script>
+</body>
+</html>

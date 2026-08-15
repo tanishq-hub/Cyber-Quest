@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission 04: Neon Comms Relay — CyberQuest Arena</title>
+  <meta name="description" content="Mission 04 — Basic DOM-Based XSS challenge in CyberQuest Arena.">
+  
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="scanline-overlay"></div>
+  <canvas id="cyber-canvas"></canvas>
+
+  <header>
+    <nav class="navbar" aria-label="Main Navigation">
+      <a href="../index.html" class="nav-brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">CYBERQUEST <span>ARENA</span></div>
+        <span class="brand-badge">MISSION 04</span>
+      </a>
+
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation menu" id="mobile-toggle-btn">☰</button>
+
+      <ul class="nav-links">
+        <li><a href="../index.html" class="nav-link">Home</a></li>
+        <li><a href="../dashboard.html" class="nav-link active">Missions</a></li>
+        <li><a href="../leaderboard.html" class="nav-link">Live Leaderboard</a></li>
+        <li><a href="../register.html" class="nav-link">Registration</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="../dashboard.html" class="player-hud-pill" id="hud-player-badge" title="View Team Dashboard">
+          <span class="player-avatar">🛡️</span>
+          <div class="player-info">
+            <span class="player-handle hud-player-handle">Team</span>
+            <span class="player-score hud-player-score">0 / 900 PTS</span>
+          </div>
+        </a>
+
+        <!-- Live Timer Badge -->
+        <div class="player-hud-pill" style="border-color: var(--neon-amber); color: var(--neon-amber);" title="Hackathon Elapsed Time">
+          <span>⏱️</span>
+          <span class="hud-hackathon-timer" style="font-family: var(--font-mono); font-weight: 700; font-size: 0.8rem;">00:00</span>
+        </div>
+
+        <button class="btn-icon-hud" id="sound-toggle-btn" aria-label="Toggle sound" title="Audio">🔊</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Challenge Header -->
+    <div class="challenge-header-card">
+      <div class="challenge-breadcrumbs">
+        <a href="../dashboard.html">Missions</a> / <span>Mission 04 — Neon Comms Relay</span>
+      </div>
+
+      <div class="challenge-title-area">
+        <div>
+          <span class="card-vuln-tag" style="background: rgba(0, 255, 136, 0.1); color: var(--neon-green); border-color: rgba(0, 255, 136, 0.3);">Vulnerability: DOM XSS</span>
+          <h1 class="challenge-h1">MISSION 04 — NEON COMMS RELAY</h1>
+          <div id="potential-score-badge" style="font-family: var(--font-mono); font-size: 0.95rem; color: var(--text-secondary); margin-top: 0.5rem;">
+            Potential Score: 100 / 100 PTS
+          </div>
+        </div>
+
+        <div class="challenge-stats-pills">
+          <div class="pill-stat" style="color: var(--neon-green);">
+            <span>Base: <strong>100 PTS</strong></span>
+          </div>
+          <div class="pill-stat" style="color: var(--neon-green);">
+            <span>🟢 <strong>Beginner (2 Hints)</strong></span>
+          </div>
+          <span id="challenge-status-badge" class="status-badge available">⚡ ACTIVE MISSION</span>
+        </div>
+      </div>
+
+      <p style="color: var(--text-secondary); margin-top: 1rem; font-size: 1rem;">
+        <strong>Mission Briefing:</strong> The station's emergency comms feed renders agent transmissions directly onto the page using an unsafe DOM sink (<code>element.innerHTML</code>) without HTML entity sanitization. 
+        Craft a benign payload (such as an <code>&lt;img&gt;</code> tag with an <code>onerror</code> event) to demonstrate code execution and unlock the challenge flag!
+      </p>
+    </div>
+
+    <!-- Interactive Challenge Workspace Grid -->
+    <div class="challenge-workspace-grid">
+      
+      <!-- Comms Broadcast Feed -->
+      <div>
+        <div class="terminal-window">
+          <div class="terminal-header">
+            <div class="terminal-dots">
+              <span class="terminal-dot dot-red"></span>
+              <span class="terminal-dot dot-yellow"></span>
+              <span class="terminal-dot dot-green"></span>
+            </div>
+            <div class="terminal-title">EMERGENCY_BROADCAST_FEED // SINK: innerHTML</div>
+            <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--neon-magenta);">SECURITY: UNESCAPED</div>
+          </div>
+
+          <div class="terminal-content">
+            <!-- Transmission Form -->
+            <form id="comms-form" style="margin-bottom: 1.5rem;">
+              <label for="comms-input" class="form-label" style="font-size: 0.85rem;">Broadcast Transmission Payload</label>
+              <div style="display: flex; gap: 0.5rem;">
+                <input type="text" id="comms-input" class="form-control" placeholder="Enter transmission or HTML payload..." style="font-family: var(--font-mono); font-size: 0.9rem;" autocomplete="off" required>
+                <button type="submit" class="btn btn-cyan" id="btn-broadcast">Transmit</button>
+              </div>
+
+              <!-- Quick test payloads -->
+              <div style="display: flex; gap: 0.4rem; margin-top: 0.75rem; flex-wrap: wrap; align-items: center;">
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Quick Payloads:</span>
+                <button type="button" class="btn btn-outline-cyan btn-sm quick-payload" data-payload="<b>[ALERT] High Priority Signal</b>" style="font-size: 0.7rem; padding: 0.15rem 0.4rem;">HTML Tag</button>
+                <button type="button" class="btn btn-outline-magenta btn-sm quick-payload" data-payload="<img src=invalid_source onerror=triggerPayloadFlag()>" style="font-size: 0.7rem; padding: 0.15rem 0.4rem;">XSS Img Payload</button>
+              </div>
+            </form>
+
+            <!-- Broadcast Messages Feed -->
+            <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--neon-cyan); margin-bottom: 0.5rem; text-transform: uppercase;">
+              Active Transmissions:
+            </div>
+            
+            <div id="comms-feed-container" style="background: rgba(7, 10, 18, 0.9); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem; min-height: 180px; max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem;">
+              <div class="comms-item" style="border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem; font-size: 0.85rem;">
+                <span style="color: var(--neon-amber);">[08:14:02] Operator-7:</span> Routine network broadcast operational.
+              </div>
+              <div class="comms-item" style="border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem; font-size: 0.85rem;">
+                <span style="color: var(--neon-cyan);">[08:14:20] Sentinel:</span> All monitoring channels clear.
+              </div>
+            </div>
+
+            <!-- XSS Execution Alert Box -->
+            <div id="xss-execution-banner" style="margin-top: 1.25rem; display: none; background: rgba(0, 255, 136, 0.15); border: 1px solid var(--border-green); padding: 1.25rem; border-radius: var(--radius-sm);">
+              <div style="color: var(--neon-green); font-weight: 700; margin-bottom: 0.5rem;">
+                ⚡ [DOM XSS EXECUTION DETECTED!] Injected JavaScript Executed Successfully!
+              </div>
+              <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                Your payload successfully executed inside the browser DOM context. Here is the mission flag:
+              </p>
+              <div style="background: #000; padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px dashed var(--neon-green); display: flex; justify-content: space-between; align-items: center;">
+                <code id="extracted-flag" style="color: var(--neon-green); font-weight: 700; font-size: 1.05rem;">FLAG{dom_xss_mastery}</code>
+                <button class="btn btn-outline-cyan btn-sm" id="btn-copy-flag" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;">
+                  📋 Auto-Fill
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Challenge Sidebar -->
+      <div class="challenge-sidebar">
+        <!-- Flag Submission Box -->
+        <div class="flag-submission-card">
+          <h3 class="flag-box-title">🚩 SUBMIT MISSION FLAG</h3>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            Enter the recovered flag token from the successful XSS execution:
+          </p>
+
+          <form id="flag-submit-form" class="flag-form">
+            <input type="text" id="flag-input" class="flag-input" placeholder="FLAG{...}" autocomplete="off" required>
+            <button type="submit" class="btn btn-cyan" id="flag-submit-btn">Submit</button>
+          </form>
+
+          <div id="flag-feedback" class="flag-feedback"></div>
+        </div>
+
+        <!-- Hints System -->
+        <div class="hints-card">
+          <div class="hints-header">
+            <h3 class="hints-title">💡 PROGRESSIVE HINTS</h3>
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">Points penalty per hint</span>
+          </div>
+
+          <div id="hints-accordion"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Educational Debriefing Container -->
+    <div id="educational-debrief-container"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">CYBERQUEST <span>ARENA</span></div>
+      <p class="footer-copyright">© 2026 CyberQuest Arena. Educational mini-hackathon platform.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../js/state.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/challenges.js"></script>
+
+  <!-- =========================================================================
+       INTENTIONAL EDUCATIONAL VULNERABILITY SCRIPT
+       Challenge 4: DOM-Based Cross-Site Scripting (XSS)
+       Notice how renderBroadcastMessage() directly concatenates input into 
+       innerHTML without escaping HTML tags!
+       ========================================================================= -->
+  <script>
+    /**
+     * Payload trigger function invoked when injected onerror/onload runs
+     */
+    window.triggerPayloadFlag = function() {
+      const banner = document.getElementById('xss-execution-banner');
+      if (banner) {
+        banner.style.display = 'block';
+      }
+      if (window.GameEngine) {
+        window.GameEngine.playSound('success');
+      }
+      window.showToast('XSS TRIGGERED', 'Payload executed in the browser DOM context!', 'success');
+    };
+
+    /**
+     * VULNERABLE DOM INSERTION FUNCTION
+     * Intentionally uses innerHTML without sanitizing user input
+     */
+    function renderBroadcastMessage(rawText) {
+      const feed = document.getElementById('comms-feed-container');
+      const time = new Date().toTimeString().split(' ')[0];
+      
+      const newMsg = document.createElement('div');
+      newMsg.className = 'comms-item';
+      newMsg.style.cssText = 'border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem; font-size: 0.85rem;';
+
+      // ❌ VULNERABILITY: Raw input inserted directly into innerHTML sink!
+      newMsg.innerHTML = `<span style="color: var(--neon-magenta);">[${time}] Agent_Payload:</span> ${rawText}`;
+      
+      feed.appendChild(newMsg);
+      feed.scrollTop = feed.scrollHeight;
+
+      // Detect if user inserted script tags or standard alert payloads
+      if (rawText.toLowerCase().includes('<script>') || rawText.toLowerCase().includes('alert(')) {
+        setTimeout(window.triggerPayloadFlag, 200);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      window.initChallengePage('xss');
+
+      const commsForm = document.getElementById('comms-form');
+      const commsInput = document.getElementById('comms-input');
+      const copyBtn = document.getElementById('btn-copy-flag');
+      const flagInput = document.getElementById('flag-input');
+
+      if (commsForm && commsInput) {
+        commsForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = commsInput.value.trim();
+          if (val) {
+            renderBroadcastMessage(val);
+            commsInput.value = '';
+          }
+        });
+      }
+
+      // Quick payload buttons
+      document.querySelectorAll('.quick-payload').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (commsInput) {
+            commsInput.value = btn.dataset.payload;
+            commsInput.focus();
+          }
+        });
+      });
+
+      if (copyBtn && flagInput) {
+        copyBtn.addEventListener('click', () => {
+          flagInput.value = 'FLAG{dom_xss_mastery}';
+          window.showToast('FLAG COPIED', 'Flag auto-filled into the submission form!', 'info');
+        });
+      }
+    });
+  </script>
+</body>
+</html>

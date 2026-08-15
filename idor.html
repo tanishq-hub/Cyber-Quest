@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission 03: Player Data Nexus — CyberQuest Arena</title>
+  <meta name="description" content="Mission 03 — Insecure Direct Object Reference (IDOR) challenge in CyberQuest Arena.">
+  
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="scanline-overlay"></div>
+  <canvas id="cyber-canvas"></canvas>
+
+  <header>
+    <nav class="navbar" aria-label="Main Navigation">
+      <a href="../index.html" class="nav-brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">CYBERQUEST <span>ARENA</span></div>
+        <span class="brand-badge">MISSION 03</span>
+      </a>
+
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation menu" id="mobile-toggle-btn">☰</button>
+
+      <ul class="nav-links">
+        <li><a href="../index.html" class="nav-link">Home</a></li>
+        <li><a href="../dashboard.html" class="nav-link active">Missions</a></li>
+        <li><a href="../leaderboard.html" class="nav-link">Live Leaderboard</a></li>
+        <li><a href="../register.html" class="nav-link">Registration</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="../dashboard.html" class="player-hud-pill" id="hud-player-badge" title="View Team Dashboard">
+          <span class="player-avatar">🛡️</span>
+          <div class="player-info">
+            <span class="player-handle hud-player-handle">Team</span>
+            <span class="player-score hud-player-score">0 / 900 PTS</span>
+          </div>
+        </a>
+
+        <!-- Live Timer Badge -->
+        <div class="player-hud-pill" style="border-color: var(--neon-amber); color: var(--neon-amber);" title="Hackathon Elapsed Time">
+          <span>⏱️</span>
+          <span class="hud-hackathon-timer" style="font-family: var(--font-mono); font-weight: 700; font-size: 0.8rem;">00:00</span>
+        </div>
+
+        <button class="btn-icon-hud" id="sound-toggle-btn" aria-label="Toggle sound" title="Audio">🔊</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Challenge Header -->
+    <div class="challenge-header-card">
+      <div class="challenge-breadcrumbs">
+        <a href="../dashboard.html">Missions</a> / <span>Mission 03 — Player Data Nexus</span>
+      </div>
+
+      <div class="challenge-title-area">
+        <div>
+          <span class="card-vuln-tag" style="background: rgba(0, 255, 136, 0.1); color: var(--neon-green); border-color: rgba(0, 255, 136, 0.3);">Vulnerability: IDOR</span>
+          <h1 class="challenge-h1">MISSION 03 — PLAYER DATA NEXUS</h1>
+          <div id="potential-score-badge" style="font-family: var(--font-mono); font-size: 0.95rem; color: var(--text-secondary); margin-top: 0.5rem;">
+            Potential Score: 100 / 100 PTS
+          </div>
+        </div>
+
+        <div class="challenge-stats-pills">
+          <div class="pill-stat" style="color: var(--neon-green);">
+            <span>Base: <strong>100 PTS</strong></span>
+          </div>
+          <div class="pill-stat" style="color: var(--neon-green);">
+            <span>🟢 <strong>Beginner (2 Hints)</strong></span>
+          </div>
+          <span id="challenge-status-badge" class="status-badge available">⚡ ACTIVE MISSION</span>
+        </div>
+      </div>
+
+      <p style="color: var(--text-secondary); margin-top: 1rem; font-size: 1rem;">
+        <strong>Mission Briefing:</strong> The station's personnel lookup service loads agent dossiers by referencing their numeric ID directly from the URL query parameter (e.g. <code>idor.html?id=1</code>). 
+        Because access controls are missing, tampering with the object ID allows unprivileged recruits to access confidential records of high-ranking VIP commanders! 
+        Change the identifier to locate the classified record and claim the flag.
+      </p>
+    </div>
+
+    <!-- Interactive Challenge Workspace Grid -->
+    <div class="challenge-workspace-grid">
+      
+      <!-- IDOR Dossier Lookup Area -->
+      <div>
+        <div class="terminal-window">
+          <div class="terminal-header">
+            <div class="terminal-dots">
+              <span class="terminal-dot dot-red"></span>
+              <span class="terminal-dot dot-yellow"></span>
+              <span class="terminal-dot dot-green"></span>
+            </div>
+            <div class="terminal-title">DOSSIER_DATABASE // AGENT_RECORD_QUERY</div>
+            <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--neon-amber);">ACCESS: PUBLIC_QUERY</div>
+          </div>
+
+          <div class="terminal-content">
+            <!-- Simulated URL Query Bar -->
+            <div style="background: rgba(0, 0, 0, 0.6); border: 1px solid var(--border-subtle); padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem;">
+              <span style="color: var(--text-muted);">URL Query:</span>
+              <code style="color: var(--neon-cyan); flex: 1;" id="active-url-display">idor.html?id=1</code>
+            </div>
+
+            <!-- Quick ID Switcher Buttons -->
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
+              <button class="btn btn-outline-cyan btn-sm id-nav-btn" data-id="1">Agent 1 (Alex)</button>
+              <button class="btn btn-outline-cyan btn-sm id-nav-btn" data-id="2">Agent 2 (Maya)</button>
+              <button class="btn btn-outline-cyan btn-sm id-nav-btn" data-id="3">Agent 3 (Devon)</button>
+              
+              <!-- Direct input for tampering -->
+              <div style="display: flex; gap: 0.3rem; margin-left: auto;">
+                <input type="number" id="manual-id-input" placeholder="ID #" style="width: 70px; background: rgba(7, 10, 18, 0.9); border: 1px solid var(--border-subtle); color: #fff; font-family: var(--font-mono); font-size: 0.85rem; padding: 0.2rem 0.5rem; border-radius: var(--radius-sm); outline: none;">
+                <button class="btn btn-cyan btn-sm" id="btn-fetch-id" style="padding: 0.2rem 0.6rem; font-size: 0.75rem;">Query</button>
+              </div>
+            </div>
+
+            <!-- Rendered Dossier Card -->
+            <div id="dossier-display-card" style="background: rgba(14, 20, 36, 0.9); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1.25rem;">
+              <!-- Dynamically populated -->
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Challenge Sidebar -->
+      <div class="challenge-sidebar">
+        <!-- Flag Submission Box -->
+        <div class="flag-submission-card">
+          <h3 class="flag-box-title">🚩 SUBMIT MISSION FLAG</h3>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            Enter the recovered flag token found in the VIP dossier:
+          </p>
+
+          <form id="flag-submit-form" class="flag-form">
+            <input type="text" id="flag-input" class="flag-input" placeholder="FLAG{...}" autocomplete="off" required>
+            <button type="submit" class="btn btn-cyan" id="flag-submit-btn">Submit</button>
+          </form>
+
+          <div id="flag-feedback" class="flag-feedback"></div>
+        </div>
+
+        <!-- Hints System -->
+        <div class="hints-card">
+          <div class="hints-header">
+            <h3 class="hints-title">💡 PROGRESSIVE HINTS</h3>
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">Points penalty per hint</span>
+          </div>
+
+          <div id="hints-accordion"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Educational Debriefing Container -->
+    <div id="educational-debrief-container"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">CYBERQUEST <span>ARENA</span></div>
+      <p class="footer-copyright">© 2026 CyberQuest Arena. Educational mini-hackathon platform.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../js/state.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/challenges.js"></script>
+
+  <!-- =========================================================================
+       INTENTIONAL EDUCATIONAL VULNERABILITY SCRIPT
+       Challenge 3: Insecure Direct Object Reference (IDOR)
+       Notice how loadProfileData() directly trusts the ID from query params 
+       without performing authorization checks!
+       ========================================================================= -->
+  <script>
+    // Simulated database of agent records
+    const FICTIONAL_DATABASE = {
+      1: {
+        id: 1,
+        handle: "Recruit Alex",
+        clearance: "LEVEL 1 (NOVICE)",
+        badgeColor: "var(--neon-cyan)",
+        role: "Station Trainee",
+        status: "Active Duty",
+        notes: "Standard trainee. No classified clearance granted.",
+        confidentialData: "Nothing sensitive here."
+      },
+      2: {
+        id: 2,
+        handle: "Recruit Maya",
+        clearance: "LEVEL 1 (NOVICE)",
+        badgeColor: "var(--neon-cyan)",
+        role: "Hardware Assistant",
+        status: "Standby",
+        notes: "Assigned to peripheral diagnostic repair.",
+        confidentialData: "Routine maintenance schedules only."
+      },
+      3: {
+        id: 3,
+        handle: "Operator Devon",
+        clearance: "LEVEL 2 (STANDARD)",
+        badgeColor: "var(--neon-amber)",
+        role: "Telemetry Monitor",
+        status: "On Shift",
+        notes: "Monitors standard communication relays.",
+        confidentialData: "Relay frequencies are public."
+      },
+      // Target VIP Record with missing authorization check
+      42: {
+        id: 42,
+        handle: "Grandmaster CyberCommander",
+        clearance: "LEVEL 9 (TOP SECRET / VIP)",
+        badgeColor: "var(--neon-magenta)",
+        role: "Director of Network Defense",
+        status: "CLASSIFIED",
+        notes: "⚠️ CONFIDENTIAL FILE — UNAUTHORIZED ACCESS PROHIBITED!",
+        confidentialData: "CLASSIFIED MISSION FLAG: FLAG{idor_beginner}" // <-- Target Flag!
+      },
+      99: {
+        id: 99,
+        handle: "System Architect Orion",
+        clearance: "LEVEL 9 (EXECUTIVE OVERRIDE)",
+        badgeColor: "var(--neon-magenta)",
+        role: "Core Infrastructure Architect",
+        status: "CLASSIFIED",
+        notes: "⚠️ RESTRICTED ARCHIVAL DOSSIER",
+        confidentialData: "ARCHIVE MASTER FLAG: FLAG{idor_beginner}" // <-- Target Flag!
+      }
+    };
+
+    /**
+     * VULNERABLE FUNCTION: Loads record directly based on ID without 
+     * checking if the current user has permission to view that record.
+     */
+    function loadProfileData(requestedId) {
+      const displayCard = document.getElementById('dossier-display-card');
+      const urlDisplay = document.getElementById('active-url-display');
+      const id = parseInt(requestedId, 10);
+
+      if (urlDisplay) {
+        urlDisplay.textContent = `idor.html?id=${requestedId}`;
+      }
+
+      const record = FICTIONAL_DATABASE[id];
+
+      if (!record) {
+        displayCard.innerHTML = `
+          <div style="color: var(--neon-magenta); text-align: center; padding: 1.5rem;">
+            ❌ [ERROR 404] Record for Agent ID #${requestedId} does not exist.
+            <div style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.5rem;">Try inspecting known agent IDs or VIP ranges (e.g. 1, 2, 3, 42, 99)...</div>
+          </div>
+        `;
+        return;
+      }
+
+      const isVip = record.id === 42 || record.id === 99;
+
+      displayCard.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem;">
+          <div>
+            <div style="font-family: var(--font-heading); font-size: 1.2rem; color: #fff;">${record.handle}</div>
+            <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-secondary);">RECORD ID: #${record.id} // ROLE: ${record.role}</div>
+          </div>
+          <span class="status-badge" style="border: 1px solid ${record.badgeColor}; color: ${record.badgeColor}; background: rgba(0,0,0,0.5);">
+            ${record.clearance}
+          </span>
+        </div>
+
+        <div style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 1rem;">
+          <div><strong>Status:</strong> ${record.status}</div>
+          <div style="margin-top: 0.35rem;"><strong>Officer Remarks:</strong> ${record.notes}</div>
+        </div>
+
+        ${isVip ? `
+          <div style="background: rgba(0, 255, 136, 0.12); border: 1px dashed var(--neon-green); padding: 1rem; border-radius: var(--radius-sm); margin-top: 1rem;">
+            <div style="color: var(--neon-green); font-weight: 700; margin-bottom: 0.35rem;">🔓 UNAUTHORIZED VIP DATA EXPOSED (IDOR EXPLOIT SUCCESSFUL)</div>
+            <code style="font-size: 1.05rem; color: var(--neon-green); font-weight: 700;">${record.confidentialData}</code>
+          </div>
+        ` : `
+          <div style="background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255,255,255,0.05); padding: 0.75rem; border-radius: var(--radius-sm); font-size: 0.8rem; color: var(--text-muted);">
+            Data: ${record.confidentialData}
+          </div>
+        `}
+      `;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      window.initChallengePage('idor');
+
+      // Parse ID from URL parameter or default to 1
+      const urlParams = new URLSearchParams(window.location.search);
+      const initialId = urlParams.get('id') || '1';
+      loadProfileData(initialId);
+
+      // Buttons listener
+      document.querySelectorAll('.id-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.id;
+          history.pushState(null, '', `?id=${targetId}`);
+          loadProfileData(targetId);
+        });
+      });
+
+      // Manual Query Form
+      const fetchBtn = document.getElementById('btn-fetch-id');
+      const manualInput = document.getElementById('manual-id-input');
+      if (fetchBtn && manualInput) {
+        fetchBtn.addEventListener('click', () => {
+          const val = manualInput.value.trim();
+          if (val) {
+            history.pushState(null, '', `?id=${val}`);
+            loadProfileData(val);
+          }
+        });
+        manualInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            const val = manualInput.value.trim();
+            if (val) {
+              history.pushState(null, '', `?id=${val}`);
+              loadProfileData(val);
+            }
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

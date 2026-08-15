@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Registration — CyberQuest Arena</title>
+  <meta name="description" content="Register your team for CyberQuest Arena. Select your computer lab, team number, and team name.">
+  
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="scanline-overlay"></div>
+  <canvas id="cyber-canvas"></canvas>
+
+  <header>
+    <nav class="navbar" aria-label="Main Navigation">
+      <a href="index.html" class="nav-brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">CYBERQUEST <span>ARENA</span></div>
+        <span class="brand-badge">REGISTRATION</span>
+      </a>
+
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation menu" id="mobile-toggle-btn">☰</button>
+
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="dashboard.html" class="nav-link">Missions</a></li>
+        <li><a href="leaderboard.html" class="nav-link">Live Leaderboard</a></li>
+        <li><a href="register.html" class="nav-link active">Register Team</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="btn-icon-hud" id="sound-toggle-btn" aria-label="Toggle sound" title="Audio">🔊</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="form-card" style="max-width: 540px; margin: 2rem auto;">
+      <div class="form-header">
+        <div class="section-tag" style="color: var(--neon-cyan); letter-spacing: 2px;">⚡ CYBERQUEST ARENA</div>
+        <h1 class="form-title" style="letter-spacing: 1.5px; margin-top: 0.25rem;">TEAM REGISTRATION</h1>
+        <p class="form-subtitle">Select your Lab station and Team number to enter the live competition scoreboard.</p>
+      </div>
+
+      <form id="team-registration-form">
+        <!-- 1. Lab Selection -->
+        <div class="form-group">
+          <label for="lab-select" class="form-label">1. Select Lab</label>
+          <select id="lab-select" class="form-control" style="font-family: var(--font-mono); font-size: 1rem; font-weight: 700; color: var(--neon-cyan); cursor: pointer;">
+            <option value="1" selected>Lab 1</option>
+            <option value="2">Lab 2</option>
+            <option value="3">Lab 3</option>
+            <option value="4">Lab 4</option>
+            <option value="5">Lab 5</option>
+          </select>
+        </div>
+
+        <!-- 2. Team Number Selection (4 Teams per Lab) -->
+        <div class="form-group">
+          <label class="form-label" style="display: flex; justify-content: space-between;">
+            <span>2. Select Team Number</span>
+            <span id="selected-team-id-preview" style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--neon-cyan); font-weight: 700;">ID: LAB1-T01</span>
+          </label>
+
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem;" id="team-number-selector">
+            <label class="team-num-option" style="cursor: pointer;">
+              <input type="radio" name="team-num-radio" value="1" checked style="display: none;">
+              <div class="team-slot-pill active" data-team-num="1" style="border: 1px solid var(--neon-cyan); background: rgba(0, 240, 255, 0.15); padding: 0.75rem 0.5rem; text-align: center; border-radius: var(--radius-sm); font-family: var(--font-mono); transition: all 0.2s;">
+                <div style="font-weight: 800; font-size: 1rem; color: #fff;">Team 1</div>
+                <div style="font-size: 0.7rem; color: var(--neon-cyan); margin-top: 0.2rem;" class="slot-status-label">T01</div>
+              </div>
+            </label>
+
+            <label class="team-num-option" style="cursor: pointer;">
+              <input type="radio" name="team-num-radio" value="2" style="display: none;">
+              <div class="team-slot-pill" data-team-num="2" style="border: 1px solid var(--border-subtle); background: rgba(7, 10, 18, 0.85); padding: 0.75rem 0.5rem; text-align: center; border-radius: var(--radius-sm); font-family: var(--font-mono); transition: all 0.2s;">
+                <div style="font-weight: 800; font-size: 1rem; color: #fff;">Team 2</div>
+                <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.2rem;" class="slot-status-label">T02</div>
+              </div>
+            </label>
+
+            <label class="team-num-option" style="cursor: pointer;">
+              <input type="radio" name="team-num-radio" value="3" style="display: none;">
+              <div class="team-slot-pill" data-team-num="3" style="border: 1px solid var(--border-subtle); background: rgba(7, 10, 18, 0.85); padding: 0.75rem 0.5rem; text-align: center; border-radius: var(--radius-sm); font-family: var(--font-mono); transition: all 0.2s;">
+                <div style="font-weight: 800; font-size: 1rem; color: #fff;">Team 3</div>
+                <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.2rem;" class="slot-status-label">T03</div>
+              </div>
+            </label>
+
+            <label class="team-num-option" style="cursor: pointer;">
+              <input type="radio" name="team-num-radio" value="4" style="display: none;">
+              <div class="team-slot-pill" data-team-num="4" style="border: 1px solid var(--border-subtle); background: rgba(7, 10, 18, 0.85); padding: 0.75rem 0.5rem; text-align: center; border-radius: var(--radius-sm); font-family: var(--font-mono); transition: all 0.2s;">
+                <div style="font-weight: 800; font-size: 1rem; color: #fff;">Team 4</div>
+                <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.2rem;" class="slot-status-label">T04</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. Team Name Input -->
+        <div class="form-group">
+          <label for="team-name-input" class="form-label">3. Team Name</label>
+          <input type="text" id="team-name-input" class="form-control" placeholder="e.g. CyberWolf, ByteForce, NullByte" required maxlength="30" autocomplete="off" autofocus>
+        </div>
+
+        <!-- Feedback message area -->
+        <div id="registration-feedback" class="flag-feedback" style="margin-bottom: 1.25rem; display: none;"></div>
+
+        <!-- Start Missions Button -->
+        <button type="submit" class="btn btn-cyan btn-lg" style="width: 100%; margin-top: 0.5rem;" id="btn-start-missions">
+          🚀 START MISSION & ENTER ARENA
+        </button>
+
+        <div style="margin-top: 1.25rem; text-align: center; font-size: 0.82rem; color: var(--text-secondary); border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 0.85rem;">
+          Once registered, your team will immediately appear on the Live Leaderboard.
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">CYBERQUEST <span>ARENA</span></div>
+      <p class="footer-copyright">© 2026 CyberQuest Arena. Multi-Lab CTF Hackathon Platform.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/state.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

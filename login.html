@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Terminal Access — CyberQuest Arena</title>
+  <meta name="description" content="Switch or log into your Lab Team terminal in CyberQuest Arena.">
+  
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="scanline-overlay"></div>
+  <canvas id="cyber-canvas"></canvas>
+
+  <header>
+    <nav class="navbar" aria-label="Main Navigation">
+      <a href="index.html" class="nav-brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">CYBERQUEST <span>ARENA</span></div>
+        <span class="brand-badge">TERMINAL LOGIN</span>
+      </a>
+
+      <div class="nav-actions">
+        <button class="btn-icon-hud" id="sound-toggle-btn" aria-label="Toggle sound" title="Audio">🔊</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="form-card" style="max-width: 500px;">
+      <div class="form-header">
+        <div class="section-tag">CyberQuest Arena</div>
+        <h1 class="form-title">TEAM ACCESS</h1>
+        <p class="form-subtitle">Register your Lab Number and Team Name to enter the arena.</p>
+      </div>
+
+      <div style="text-align: center; margin-top: 1.5rem;">
+        <a href="register.html" class="btn btn-cyan btn-lg" style="width: 100%;">
+          ⚡ Go to Team Registration →
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">CYBERQUEST <span>ARENA</span></div>
+      <p class="footer-copyright">© 2026 CyberQuest Arena. Computer Lab Mini-Hackathon Edition.</p>
+    </div>
+  </footer>
+
+  <script src="js/state.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const container = document.getElementById('login-teams-list');
+      if (container && window.GameEngine) {
+        const teams = window.GameEngine.getAllTeams();
+        const activeId = window.GameEngine.getActiveTeamId();
+
+        container.innerHTML = '';
+        Object.values(teams).forEach(team => {
+          const isCurrent = team.id === activeId;
+          const card = document.createElement('div');
+          card.className = `cyber-card ${isCurrent ? 'hud-pulse' : ''}`;
+          card.style.cssText = `cursor: pointer; padding: 1rem; text-align: center; border-color: ${isCurrent ? 'var(--neon-cyan)' : 'var(--border-subtle)'}; background: ${isCurrent ? 'rgba(0, 240, 255, 0.15)' : 'rgba(7, 10, 18, 0.8)'};`;
+          
+          card.innerHTML = `
+            <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--neon-cyan);">${team.id}</div>
+            <div style="font-family: var(--font-heading); font-size: 1rem; color: #fff; margin: 0.25rem 0;">${team.name}</div>
+            <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--neon-green);">${window.GameEngine.calculateTeamScore(team.id)} PTS</div>
+          `;
+
+          card.addEventListener('click', () => {
+            window.GameEngine.setActiveTeamId(team.id);
+            window.showToast('TEAM SWITCHED', `Terminal switched to ${team.name} [${team.id}]`, 'info');
+            setTimeout(() => {
+              window.location.href = 'dashboard.html';
+            }, 600);
+          });
+
+          container.appendChild(card);
+        });
+      }
+    });
+  </script>
+</body>
+</html>

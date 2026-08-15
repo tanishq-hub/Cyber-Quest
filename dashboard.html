@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission Dashboard — CyberQuest Arena</title>
+  <meta name="description" content="Mission Track and command hub for CyberQuest Arena. 9 missions across Beginner, Intermediate, and Advanced difficulty tiers.">
+  
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="scanline-overlay"></div>
+  <canvas id="cyber-canvas"></canvas>
+
+  <!-- HUD Navigation -->
+  <header>
+    <nav class="navbar" aria-label="Main Navigation">
+      <a href="index.html" class="nav-brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">CYBERQUEST <span>ARENA</span></div>
+        <span class="brand-badge">MISSION TRACK</span>
+      </a>
+
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation menu" id="mobile-toggle-btn">☰</button>
+
+      <ul class="nav-links" id="main-nav-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="dashboard.html" class="nav-link active">Missions</a></li>
+        <li><a href="leaderboard.html" class="nav-link">Live Leaderboard</a></li>
+        <li><a href="register.html" class="nav-link">Register Team</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <!-- Team HUD Badge -->
+        <a href="leaderboard.html" class="player-hud-pill" id="hud-player-badge" title="View Team Standings">
+          <span class="player-avatar">🛡️</span>
+          <div class="player-info">
+            <span class="player-handle hud-team-name">Team</span>
+            <span class="player-score hud-team-score">0 / 900 PTS</span>
+          </div>
+        </a>
+
+        <!-- Live Timer Badge -->
+        <div class="player-hud-pill" style="border-color: var(--neon-amber); color: var(--neon-amber);" title="Elapsed Time">
+          <span>⏱️</span>
+          <span class="hud-hackathon-timer" style="font-family: var(--font-mono); font-weight: 700; font-size: 0.8rem;">00:00</span>
+        </div>
+
+        <button class="btn-icon-hud" id="sound-toggle-btn" aria-label="Toggle sound" title="Audio">🔊</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    
+    <!-- 11. Team Dashboard Command Banner -->
+    <section class="cyber-card cyber-card-clipped" style="margin-bottom: 2.5rem; border-color: var(--border-active);">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1.5rem;">
+        
+        <!-- Left: Team Identity & Lab Info -->
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem;">
+            <span class="mission-code" id="dashboard-team-id-badge" style="font-size: 0.85rem; font-weight: 800; color: var(--neon-cyan); letter-spacing: 1px;">
+              LAB1-T01
+            </span>
+            <span class="status-badge available">⚡ ACTIVE SESSION</span>
+          </div>
+
+          <h1 style="font-family: var(--font-heading); font-size: 2.2rem; color: #fff; text-transform: uppercase;">
+            TEAM: <span id="dashboard-team-name" style="color: var(--neon-cyan); text-shadow: 0 0 15px var(--neon-cyan-glow);">CYBERWOLF</span>
+          </h1>
+
+          <div style="display: flex; gap: 1.5rem; margin-top: 0.5rem; font-family: var(--font-mono); font-size: 0.95rem; color: var(--text-secondary);">
+            <span>Station: <strong id="dashboard-team-lab-badge" style="color: #fff;">Lab 1</strong></span>
+            <span>Team Node: <strong id="dashboard-team-node-badge" style="color: var(--neon-cyan);">Team 1</strong></span>
+            <span>Max Available: <strong style="color: var(--neon-amber);">900 PTS</strong></span>
+          </div>
+        </div>
+
+        <!-- Right: Team Stats & Tier Progress Counters -->
+        <div style="display: flex; gap: 0.85rem; flex-wrap: wrap; align-items: center;">
+          
+          <!-- Score Pill -->
+          <div style="background: rgba(7, 10, 18, 0.85); border: 1px solid var(--border-subtle); padding: 0.75rem 1.25rem; border-radius: var(--radius-sm); text-align: center; min-width: 130px;">
+            <div style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase;">Team Score</div>
+            <div id="dashboard-total-score" style="font-family: var(--font-heading); font-size: 1.5rem; color: var(--neon-green); font-weight: 800;">
+              0 <span style="font-size: 0.85rem; color: var(--text-muted);">/ 900</span>
+            </div>
+          </div>
+
+          <!-- Total Missions Pill -->
+          <div style="background: rgba(7, 10, 18, 0.85); border: 1px solid var(--border-subtle); padding: 0.75rem 1.25rem; border-radius: var(--radius-sm); text-align: center; min-width: 120px;">
+            <div style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase;">Missions</div>
+            <div id="dashboard-problems-solved-stat" style="font-family: var(--font-heading); font-size: 1.5rem; color: var(--neon-cyan); font-weight: 800;">
+              0 / 9
+            </div>
+          </div>
+
+          <!-- Rank Pill -->
+          <div style="background: rgba(7, 10, 18, 0.85); border: 1px solid var(--border-subtle); padding: 0.75rem 1.25rem; border-radius: var(--radius-sm); text-align: center; min-width: 100px;">
+            <div style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase;">Rank</div>
+            <div id="dashboard-team-rank" style="font-family: var(--font-heading); font-size: 1.5rem; color: var(--neon-amber); font-weight: 800;">
+              #1
+            </div>
+          </div>
+
+          <button class="btn btn-outline-magenta btn-sm btn-reset-progress" title="Reset Team Score & Solved Missions">
+            🔄 Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Difficulty Tier Progress Grid -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1.75rem; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 1.25rem;">
+        
+        <!-- Beginner Tier Stat -->
+        <div style="background: rgba(7, 10, 18, 0.7); border: 1px solid rgba(0, 255, 136, 0.2); border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div style="font-size: 0.85rem; font-family: var(--font-heading); color: var(--neon-green);">🟢 BEGINNER</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">4 Missions • 400 pts</div>
+          </div>
+          <strong id="stat-tier-beginner" style="font-family: var(--font-mono); font-size: 1.2rem; color: #fff;">0 / 4</strong>
+        </div>
+
+        <!-- Intermediate Tier Stat -->
+        <div style="background: rgba(7, 10, 18, 0.7); border: 1px solid rgba(255, 184, 0, 0.2); border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div style="font-size: 0.85rem; font-family: var(--font-heading); color: var(--neon-amber);">🟡 INTERMEDIATE</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">3 Missions • 300 pts</div>
+          </div>
+          <strong id="stat-tier-intermediate" style="font-family: var(--font-mono); font-size: 1.2rem; color: #fff;">0 / 3</strong>
+        </div>
+
+        <!-- Advanced Tier Stat -->
+        <div style="background: rgba(7, 10, 18, 0.7); border: 1px solid rgba(255, 0, 85, 0.2); border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div style="font-size: 0.85rem; font-family: var(--font-heading); color: var(--neon-magenta);">🔴 ADVANCED</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">2 Missions • 200 pts</div>
+          </div>
+          <strong id="stat-tier-advanced" style="font-family: var(--font-mono); font-size: 1.2rem; color: #fff;">0 / 2</strong>
+        </div>
+
+      </div>
+
+      <!-- Live Overall Progress Bar -->
+      <div style="margin-top: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.85rem; margin-bottom: 0.5rem;">
+          <span id="dashboard-progress-text" style="color: var(--neon-cyan); font-weight: 700;">
+            Completed: 0 / 9 Missions (0%)
+          </span>
+          <span style="color: var(--text-muted);">
+            Score Efficiency: <strong id="dashboard-score-earned-text" style="color: var(--neon-green);">0 / 900 PTS</strong>
+          </span>
+        </div>
+        <div style="width: 100%; height: 10px; background: rgba(0, 0, 0, 0.6); border-radius: 5px; overflow: hidden; border: 1px solid var(--border-subtle);">
+          <div id="dashboard-progress-fill" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green)); transition: width 0.5s ease; box-shadow: 0 0 12px var(--neon-cyan-glow);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MISSION TRACK (9 TOTAL CHALLENGES) -->
+    
+    <!-- ============================================================ -->
+    <!-- 🟢 TIER 1: BEGINNER (4 Missions • 400 PTS) -->
+    <!-- ============================================================ -->
+    <section style="margin-bottom: 3rem;">
+      <div class="section-header" style="border-left: 4px solid var(--neon-green); padding-left: 1rem; margin-bottom: 1.5rem;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.6rem;">
+            <span style="font-size: 1.2rem;">🟢</span>
+            <h2 style="font-family: var(--font-heading); font-size: 1.6rem; color: #fff; margin: 0;">BEGINNER TRACK</h2>
+            <span class="status-badge" style="background: rgba(0, 255, 136, 0.15); color: var(--neon-green); border: 1px solid var(--border-green);">4 Missions • 400 PTS</span>
+          </div>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.35rem;">
+            Learn the basics of client-side web application security. 2 Hints available per mission (Max penalty: -50 pts, Min score: 50 pts).
+          </p>
+        </div>
+      </div>
+
+      <div class="challenges-grid">
+        
+        <!-- Mission 01 -->
+        <div class="challenge-card" data-challenge-id="auth">
+          <div class="card-top">
+            <span class="mission-code">MSN-01</span>
+            <span class="status-badge available" id="status-card-auth">⚡ AVAILABLE</span>
+          </div>
+          <div class="card-body">
+            <span class="card-vuln-tag" style="background: rgba(0, 255, 136, 0.1); color: var(--neon-green); border-color: rgba(0, 255, 136, 0.3);">Auth Bypass</span>
+            <h3 class="card-title">Locked Terminal</h3>
+            <p class="card-desc">
+              Mainframe gateway asserts total login security, but authentication evaluation happens solely in browser JavaScript.
+            </p>
+          </div>
+          <div class="card-footer">
+            <div class="card-meta">
+              <span class="meta-pts" id="pts-card-auth">100 PTS</span>
+              <span class="meta-diff" style="color: var(--neon-green);">🟢 Beginner (2 Hints)</span>
+            </div>
+            <a href="challenges/auth.html" class="btn btn-cyan btn-sm">Infiltrate →</a>
+          </div>
+        </div>
+
+        <!-- Mission 02 -->
+        <div class="challenge-card" data-challenge-id="source">
+          <div class="card-top">
+            <span class="mission-code">MSN-02</span>
+            <span class="status-badge available" id="status-card-source">⚡ AVAILABLE</span>
+          </div>
+          <div class="card-body">
+            <span class="card-vuln-tag" style="background: rgba(0, 255, 136, 0.1); color: var(--neon-green); border-color: rgba(0, 255, 136, 0.3);">Source Disclosure</span>
+            <h3 class="card-title">Subnet Shadow</h3>
+            <p class="card-desc">
+              Inspect developer remarks, hidden DOM debugging elements, and commented tokens left exposed in production markup.
+            </p>
+          </div>
+          <div class="card-footer">
+            <div class="card-meta">
+              <span class="meta-pts" id="pts-card-source">100 PTS</span>
+              <span class="meta-diff" style="color: var(--neon-green);">🟢 Beginner (2 Hints)</span>
+            </div>
+            <a href="challenges/source.html" class="btn btn-cyan btn-sm">Infiltrate →</a>
+          </div>
+        </div>
+
+        <!-- Mission 03 -->
+        <div class="challenge-card" data-challenge-id="idor">
+          <div class="card-top">
+            <span class="mission-code">MSN-03</span>
+            <span class="status-badge available" id="status-card-idor">⚡ AVAILABLE</span>
+          </div>
+          <div class="card-body">
+            <span class="card-vuln-tag" style="background: rgba(0, 255, 136, 0.1); color: var(--neon-green); border-color: rgba(0, 255, 136, 0.3);">IDOR Flaw</span>
+            <h3 class="card-title">Player Data Nexus</h3>
+            <p class="card-desc">
+              Profile records are loaded directly based on user-supplied URL parameters (<code>?id=1</code>). Tamper with IDs to access VIP dossiers.
+            </p>
+          </div>
+          <div class="card-footer">
+            <div class="card-meta">
+              <span class="meta-pts" id="pts-card-idor">100 PTS</span>
+              <span class="meta-diff" style="color: var(--neon-green);">🟢 Beginner (2 Hints)</span>
+            </div>
+            <a href="challenges/idor.html" class="btn btn-cyan btn-sm">Infiltrate →</a>
+          </div>
+        </div>
+
+        <!-- Mission 04 -->
+        <div class="challenge-card" data-challenge-id="xss">
+          <div class="card-top">
+            <span class="mission-code">MSN-04</span>
+            <span class="status-badge available" id="status-card-xss">⚡ AVAILABLE</span>
+          </div>
+          <div class="card-body">
+            <span class="card-vuln-tag" style="background: rgba(0, 255, 136, 0.1); color: var(--neon-green); border-color: rgba(0, 255, 136, 0.3);">DOM XSS</span>
+            <h3 class="card-title">Neon Comms Relay</h3>
+            <p class="card-desc">
+              An unescaped emergency messenger injects raw user input into <code>innerHTML</code>. Deliver an executable payload to recover the token.
+            </p>
+          </div>
+          <div class="card-footer">
+            <div class="card-meta">
+              <span class="meta-pts" id="pts-card-xss">100 PTS</span>
+              <span class="meta-diff" style="color: var(--neon-green);">🟢 Beginner (2 Hints)</span>
+            </div>
+            <a href="challenges/xss.html" class="btn btn-cyan btn-sm">Infiltrate →</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 🟡 TIER 2: INTERMEDIATE (3 Missions • 300 PTS) -->
+    <!-- ============================================================ -->
+    <section style="margin-bottom: 3rem;">
+      <div class="section-header" style="border-left: 4px solid var(--neon-amber); padding-left: 1rem; margin-bottom: 1.5rem;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.6rem;">
+            <span style="font-size: 1.2rem;">🟡</span>
+            <h2 style="font-family: var(--font-heading); font-size: 1.6rem; color: #fff; margin: 0;">INTERMEDIATE TRACK</h2>
+            <span class="status-badge" style="background: rgba(255, 184, 0, 0.15); color: var(--neon-amber); border: 1px solid rgba(255, 184, 0, 0.3);">3 Missions • 300 PTS</span>
+          </div>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.35rem;">
+            Think deeper. Full 3-level hint progression (-25, -50, -75 penalty, Min score: 25 pts).
+          </p>
+        </div>
+      </div>
+
+      <div class="challenges-grid">
+        
+        <!-- Mission 05 -->
+        <div class="challenge-card" data-challenge-id="authorization">
+          <div class="card-top">
+            <span class="mission-code">MSN-05</span>
+            <span class="status-badge available" id="status-card-authorization">⚡ AVAILABLE</span>
+          </div>
+          <div class="card-body">
+            <span class="card-vuln-tag" style="background: rgba(255, 184, 0, 0.1); color: var(--neon-amber); border-color: rgba(255, 184, 0, 0.3);">Robots Recon</span>
+            <h3 class="card-title">Shadow Directory Recon</h3>
+            <p class="card-desc">
+              Web crawlers are instructed to ignore confidential paths via <code>robots.txt</code>. Discover the unlinked administrative vault portal.
+            </p>
+          </div>
+          <div class="card-footer">
+            <div class="card-meta">
+              <span class="meta-pts" id="pts-card-authorization">100 PTS</span>
+              <span class="meta-diff" style="color: var(--neon-amber);">🟡 Intermediate (3 Hints)</span>
+            </div>
+            <a href="challenges/authorization.html" class="btn btn-cyan btn-sm">Infiltrate →</a>
+          </div>
+        </div>
+
+        <!-- Mission 06 -->
+        <div class="challenge-card" data-challenge-id="exposedData">
+          <div class="card-top">
+            <span class="mission-code">MSN-06</span>
+            <span class="status-badge available" id="status-card-exposedData">⚡ AVAILABLE</span>
+          </div>
+          <div class="card-body">
+            <span class="card-vuln-tag" style="background: rgba(255, 184, 0, 0.1); color: var(--neon-amber); border-color: rgba(255, 184, 0, 0.3);">API Leak</span>
+            <h3 class="card-title">Neural Archive</h3>
+            <p class="card-desc">
+              Internal mock API catalogs and global JavaScript objects leak debug routes and authorization tokens to curious investigators.
+            </p>
+          </div>
+          <div class="card-footer">
+            <div class="card-meta">
+              <span class="meta-pts" id="pts-card-exposedData">100 PTS</span>
+              <span class="meta-diff" style="color: var(--neon-amber);">🟡 Intermediate (3 Hints)</span>
+            </div>
+            <a href="challenges/exposed-data.html" class="btn btn-cyan btn-sm">Infiltrate →</a>
+          </div>
+        </div>
+
+        <!-- Mission 07 -->
+        <div class="challenge-card" data-challenge-id="jwt">
+          <div class="card-top">
+            <span class="mission-code">MSN-07</span>
+            <span class="status-badge available" id="status-card-jwt">⚡ AVAILABLE</span>
+          </div>
+          <div class="card-body">
+            <span class="card-vuln-tag" style="background: rgba(255, 184, 0, 0.1); color: var(--neon-amber); border-color: rgba(255, 184, 0, 0.3);">JWT Tampering</span>
+            <h3 class="card-title">Quantum Cipher Forge</h3>
+            <p class="card-desc">
+              The Quantum Core validates authentication using an unsigned Base64-encoded token. Decode the payload, escalate your role, and forge credentials.
+            </p>
+          </div>
+          <div class="card-footer">
+            <div class="card-meta">
+              <span class="meta-pts" id="pts-card-jwt">100 PTS</span>
+              <span class="meta-diff" style="color: var(--neon-amber);">🟡 Intermediate (3 Hints)</span>
+            </div>
+            <a href="challenges/jwt.html" class="btn btn-cyan btn-sm">Infiltrate →</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 🔴 TIER 3: ADVANCED (2 Missions • 200 PTS) -->
+    <!-- ============================================================ -->
+    <section style="margin-bottom: 3.5rem;">
+      <div class="section-header" style="border-left: 4px solid var(--neon-magenta); padding-left: 1rem; margin-bottom: 1.5rem;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.6rem;">
+            <span style="font-size: 1.2rem;">🔴</span>
+            <h2 style="font-family: var(--font-heading); font-size: 1.6rem; color: #fff; margin: 0;">ADVANCED TRACK</h2>
+            <span class="status-badge" style="background: rgba(255, 0, 85, 0.15); color: var(--neon-magenta); border: 1px solid var(--border-magenta);">2 Missions • 200 PTS</span>
+          </div>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.35rem;">
+            Master the challenge. Full 3-level hint progression (-25, -50, -75 penalty, Min score: 25 pts).
+          </p>
+        </div>
+      </div>
+
+      <div class="challenges-grid">
+        
+        <!-- Mission 08 -->
+        <div class="challenge-card" data-challenge-id="tampering">
+          <div class="card-top">
+            <span class="mission-code">MSN-08</span>
+            <span class="status-badge available" id="status-card-tampering">⚡ AVAILABLE</span>
+          </div>
+          <div class="card-body">
+            <span class="card-vuln-tag" style="background: rgba(255, 0, 85, 0.1); color: var(--neon-magenta); border-color: rgba(255, 0, 85, 0.3);">Parameter Tampering</span>
+            <h3 class="card-title">CyberVault Procurement</h3>
+            <p class="card-desc">
+              An orbital hardware decryptor costs 5,000 credits, exceeding your 50 credit balance. Inspect the form in DevTools, manipulate hidden price fields, and bypass disabled buttons.
+            </p>
+          </div>
+          <div class="card-footer">
+            <div class="card-meta">
+              <span class="meta-pts" id="pts-card-tampering">100 PTS</span>
+              <span class="meta-diff" style="color: var(--neon-magenta);">🔴 Advanced (3 Hints)</span>
+            </div>
+            <a href="challenges/tampering.html" class="btn btn-cyan btn-sm">Infiltrate →</a>
+          </div>
+        </div>
+
+        <!-- Mission 09 -->
+        <div class="challenge-card" data-challenge-id="traversal">
+          <div class="card-top">
+            <span class="mission-code">MSN-09</span>
+            <span class="status-badge available" id="status-card-traversal">⚡ AVAILABLE</span>
+          </div>
+          <div class="card-body">
+            <span class="card-vuln-tag" style="background: rgba(255, 0, 85, 0.1); color: var(--neon-magenta); border-color: rgba(255, 0, 85, 0.3);">Path Traversal</span>
+            <h3 class="card-title">Chrono-Log Inspector</h3>
+            <p class="card-desc">
+              A telemetry log reader fails to sanitize user-provided file paths. Use relative <code>../</code> dot-dot-slash sequences to escape the folder and dump confidential environment files.
+            </p>
+          </div>
+          <div class="card-footer">
+            <div class="card-meta">
+              <span class="meta-pts" id="pts-card-traversal">100 PTS</span>
+              <span class="meta-diff" style="color: var(--neon-magenta);">🔴 Advanced (3 Hints)</span>
+            </div>
+            <a href="challenges/traversal.html" class="btn btn-cyan btn-sm">Infiltrate →</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">CYBERQUEST <span>ARENA</span></div>
+      <p class="footer-copyright">© 2026 CyberQuest Arena. 9 Missions • 900 Max Available Base Points.</p>
+    </div>
+  </footer>
+
+  <script src="js/state.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/challenges.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.GameEngine) {
+        const team = window.GameEngine.getActiveTeam();
+        const score = window.GameEngine.calculateScore();
+        const solved = window.GameEngine.getSolvedCount();
+        const total = window.GameEngine.getTotalChallenges();
+        const rank = team ? window.GameEngine.getTeamRank(team.teamId) : '-';
+        const tiers = window.GameEngine.getTierBreakdown();
+
+        // Update Text
+        const nameEl = document.getElementById('dashboard-team-name');
+        const idBadge = document.getElementById('dashboard-team-id-badge');
+        const labBadge = document.getElementById('dashboard-team-lab-badge');
+        const nodeBadge = document.getElementById('dashboard-team-node-badge');
+        const scoreEl = document.getElementById('dashboard-total-score');
+        const problemsEl = document.getElementById('dashboard-problems-solved-stat');
+        const rankEl = document.getElementById('dashboard-team-rank');
+        const progText = document.getElementById('dashboard-progress-text');
+        const scoreEarnedText = document.getElementById('dashboard-score-earned-text');
+        const progFill = document.getElementById('dashboard-progress-fill');
+
+        if (team) {
+          if (nameEl) nameEl.textContent = team.teamName || 'Team';
+          if (idBadge) idBadge.textContent = team.teamId || 'LAB1-T01';
+          if (labBadge) labBadge.textContent = team.lab || 'Lab 1';
+          if (nodeBadge) nodeBadge.textContent = `Team ${team.teamNumber || 1}`;
+          if (scoreEl) scoreEl.innerHTML = `${score} <span style="font-size: 0.85rem; color: var(--text-muted);">/ 900</span>`;
+          if (problemsEl) problemsEl.textContent = `${solved} / ${total}`;
+          if (rankEl) rankEl.textContent = rank !== '-' ? `#${rank}` : '-';
+        } else {
+          if (nameEl) nameEl.innerHTML = `<span style="color: var(--text-muted);">NOT REGISTERED</span> <a href="register.html" class="btn btn-outline-magenta btn-sm" style="margin-left: 0.5rem; font-size: 0.75rem; vertical-align: middle;">Register Team →</a>`;
+          if (idBadge) idBadge.textContent = 'UNASSIGNED';
+          if (labBadge) labBadge.textContent = 'None';
+          if (nodeBadge) nodeBadge.textContent = 'None';
+          if (scoreEl) scoreEl.innerHTML = `0 <span style="font-size: 0.85rem; color: var(--text-muted);">/ 900</span>`;
+          if (problemsEl) problemsEl.textContent = `0 / ${total}`;
+          if (rankEl) rankEl.textContent = '-';
+        }
+        
+        const pct = Math.round((solved / total) * 100);
+        if (progText) progText.textContent = `Completed: ${solved} / ${total} Missions (${pct}%)`;
+        if (scoreEarnedText) scoreEarnedText.textContent = `${score} / 900 PTS`;
+        if (progFill) progFill.style.width = `${pct}%`;
+
+        // Update Tier breakdown numbers
+        const begEl = document.getElementById('stat-tier-beginner');
+        const intEl = document.getElementById('stat-tier-intermediate');
+        const advEl = document.getElementById('stat-tier-advanced');
+        if (begEl) begEl.textContent = `${tiers.beginner.solved} / 4`;
+        if (intEl) intEl.textContent = `${tiers.intermediate.solved} / 3`;
+        if (advEl) advEl.textContent = `${tiers.advanced.solved} / 2`;
+
+        // Sync Individual Mission Cards Status & Points
+        const missionIds = ['auth', 'source', 'idor', 'xss', 'authorization', 'exposedData', 'jwt', 'tampering', 'traversal'];
+        missionIds.forEach(cid => {
+          const statusEl = document.getElementById(`status-card-${cid}`);
+          const ptsEl = document.getElementById(`pts-card-${cid}`);
+          const isSolved = window.GameEngine.isSolved(cid);
+          const penalty = window.GameEngine.getChallengeHintPenalty(cid);
+          const earned = Math.max(0, 100 - penalty);
+
+          if (statusEl) {
+            if (isSolved) {
+              statusEl.className = 'status-badge solved';
+              statusEl.textContent = '✅ COMPLETED';
+            } else {
+              statusEl.className = 'status-badge available';
+              statusEl.textContent = '⚡ AVAILABLE';
+            }
+          }
+
+          if (ptsEl) {
+            if (isSolved) {
+              ptsEl.textContent = `+${earned} PTS`;
+              ptsEl.style.color = 'var(--neon-green)';
+            } else if (penalty > 0) {
+              ptsEl.textContent = `${earned} PTS (Pot.)`;
+              ptsEl.style.color = 'var(--neon-cyan)';
+            } else {
+              ptsEl.textContent = '100 PTS';
+            }
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

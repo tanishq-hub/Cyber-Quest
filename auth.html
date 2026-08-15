@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission 01: Locked Terminal — CyberQuest Arena</title>
+  <meta name="description" content="Mission 01 — Client-Side Authentication Bypass challenge in CyberQuest Arena.">
+  
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="scanline-overlay"></div>
+  <canvas id="cyber-canvas"></canvas>
+
+  <header>
+    <nav class="navbar" aria-label="Main Navigation">
+      <a href="../index.html" class="nav-brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">CYBERQUEST <span>ARENA</span></div>
+        <span class="brand-badge">MISSION 01</span>
+      </a>
+
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation menu" id="mobile-toggle-btn">☰</button>
+
+      <ul class="nav-links">
+        <li><a href="../index.html" class="nav-link">Home</a></li>
+        <li><a href="../dashboard.html" class="nav-link active">Missions</a></li>
+        <li><a href="../leaderboard.html" class="nav-link">Live Leaderboard</a></li>
+        <li><a href="../register.html" class="nav-link">Registration</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="../dashboard.html" class="player-hud-pill" id="hud-player-badge" title="View Team Dashboard">
+          <span class="player-avatar">🛡️</span>
+          <div class="player-info">
+            <span class="player-handle hud-player-handle">Team</span>
+            <span class="player-score hud-player-score">0 / 900 PTS</span>
+          </div>
+        </a>
+
+        <!-- Live Timer Badge -->
+        <div class="player-hud-pill" style="border-color: var(--neon-amber); color: var(--neon-amber);" title="Hackathon Elapsed Time">
+          <span>⏱️</span>
+          <span class="hud-hackathon-timer" style="font-family: var(--font-mono); font-weight: 700; font-size: 0.8rem;">00:00</span>
+        </div>
+
+        <button class="btn-icon-hud" id="sound-toggle-btn" aria-label="Toggle sound" title="Audio">🔊</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Challenge Header -->
+    <div class="challenge-header-card">
+      <div class="challenge-breadcrumbs">
+        <a href="../dashboard.html">Missions</a> / <span>Mission 01 — Locked Terminal</span>
+      </div>
+
+      <div class="challenge-title-area">
+        <div>
+          <span class="card-vuln-tag" style="background: rgba(0, 255, 136, 0.1); color: var(--neon-green); border-color: rgba(0, 255, 136, 0.3);">Vulnerability: Client-Side Auth Bypass</span>
+          <h1 class="challenge-h1">MISSION 01 — LOCKED TERMINAL</h1>
+          <div id="potential-score-badge" style="font-family: var(--font-mono); font-size: 0.95rem; color: var(--text-secondary); margin-top: 0.5rem;">
+            Potential Score: 100 / 100 PTS
+          </div>
+        </div>
+
+        <div class="challenge-stats-pills">
+          <div class="pill-stat" style="color: var(--neon-green);">
+            <span>Base: <strong>100 PTS</strong></span>
+          </div>
+          <div class="pill-stat" style="color: var(--neon-green);">
+            <span>🟢 <strong>Beginner (2 Hints)</strong></span>
+          </div>
+          <span id="challenge-status-badge" class="status-badge available">⚡ ACTIVE MISSION</span>
+        </div>
+      </div>
+
+      <p style="color: var(--text-secondary); margin-top: 1rem; font-size: 1rem;">
+        <strong>Mission Briefing:</strong> The station administrator claims this security gate terminal is completely impenetrable. 
+        However, intelligence suggests that authentication logic was placed entirely in frontend client-side scripts. 
+        Inspect the page scripts using Developer Tools (<kbd>F12</kbd>), bypass the gate, and extract the secret flag!
+      </p>
+    </div>
+
+    <!-- Interactive Challenge Workspace Grid -->
+    <div class="challenge-workspace-grid">
+      
+      <!-- Challenge Terminal Area -->
+      <div>
+        <div class="terminal-window">
+          <div class="terminal-header">
+            <div class="terminal-dots">
+              <span class="terminal-dot dot-red"></span>
+              <span class="terminal-dot dot-yellow"></span>
+              <span class="terminal-dot dot-green"></span>
+            </div>
+            <div class="terminal-title">GATEWAY-NODE-01 // AUTH_PORTAL</div>
+            <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--neon-cyan);">PORT: 443 [CLIENT_MODE]</div>
+          </div>
+
+          <div class="terminal-content">
+            <div style="color: var(--neon-cyan); margin-bottom: 1.25rem;">
+              [SYSTEM] SECURE OVERDRIVE TERMINAL ACCESS REQUIRED<br>
+              [WARNING] ALL ACCESS ATTEMPTS ARE LOGGED LOCALLY.
+            </div>
+
+            <!-- Terminal Login Form -->
+            <form id="terminal-login-form" style="display: flex; flex-direction: column; gap: 1rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="term-user" class="form-label" style="font-size: 0.85rem;">System User</label>
+                <input type="text" id="term-user" class="form-control" placeholder="admin" value="admin" style="font-family: var(--font-mono); font-size: 0.9rem;">
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="term-pass" class="form-label" style="font-size: 0.85rem;">Security Passcode</label>
+                <input type="password" id="term-pass" class="form-control" placeholder="Enter password..." style="font-family: var(--font-mono); font-size: 0.9rem;" autocomplete="off">
+              </div>
+
+              <button type="submit" class="btn btn-cyan" id="term-auth-btn" style="margin-top: 0.5rem;">
+                ⚡ Execute Authentication
+              </button>
+            </form>
+
+            <!-- Terminal Feedback Output -->
+            <div id="terminal-output" style="margin-top: 1.25rem; font-size: 0.85rem; display: none;"></div>
+
+            <!-- Unlocked Secret Vault (Revealed upon bypass) -->
+            <div id="terminal-unlocked-vault" style="margin-top: 1.5rem; display: none; background: rgba(0, 255, 136, 0.1); border: 1px solid var(--border-green); padding: 1.25rem; border-radius: var(--radius-sm);">
+              <div style="color: var(--neon-green); font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem;">
+                🔓 [ACCESS GRANTED] GATEWAY BYPASS SUCCESSFUL!
+              </div>
+              <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                You bypassed the client-side authentication gate! Here is your mission flag:
+              </p>
+              <div style="background: #000; padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px dashed var(--neon-green); display: flex; justify-content: space-between; align-items: center;">
+                <code id="extracted-flag" style="color: var(--neon-green); font-weight: 700; font-size: 1.05rem;">FLAG{client_side_auth}</code>
+                <button class="btn btn-outline-cyan btn-sm" id="btn-copy-flag" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;">
+                  📋 Auto-Fill
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Challenge Sidebar: Flag Submission & Progressive Hints -->
+      <div class="challenge-sidebar">
+        <!-- Flag Submission -->
+        <div class="flag-submission-card">
+          <h3 class="flag-box-title">🚩 SUBMIT MISSION FLAG</h3>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            Enter the recovered flag token below to earn your points:
+          </p>
+
+          <form id="flag-submit-form" class="flag-form">
+            <input type="text" id="flag-input" class="flag-input" placeholder="FLAG{...}" autocomplete="off" required>
+            <button type="submit" class="btn btn-cyan" id="flag-submit-btn">Submit</button>
+          </form>
+
+          <div id="flag-feedback" class="flag-feedback"></div>
+        </div>
+
+        <!-- Hints System -->
+        <div class="hints-card">
+          <div class="hints-header">
+            <h3 class="hints-title">💡 PROGRESSIVE HINTS</h3>
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">Points penalty per hint</span>
+          </div>
+
+          <div id="hints-accordion">
+            <!-- Hints rendered dynamically by challenges.js -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Educational Debriefing Container (Rendered on solve) -->
+    <div id="educational-debrief-container"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">CYBERQUEST <span>ARENA</span></div>
+      <p class="footer-copyright">© 2026 CyberQuest Arena. Educational mini-hackathon platform.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../js/state.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/challenges.js"></script>
+
+  <!-- =========================================================================
+       INTENTIONAL EDUCATIONAL VULNERABILITY SCRIPT
+       Challenge 1: Client-Side Authentication Bypass
+       Note for students inspecting source:
+       Notice how credentials and authorization checks are executed purely inside 
+       this frontend script!
+       ========================================================================= -->
+  <script>
+    // Fictional hardcoded administrative credentials in client JavaScript
+    const HARDCODED_ADMIN_USER = "admin";
+    const HARDCODED_ADMIN_PASS = "CyberAdmin2026!"; // <-- Hardcoded in client source!
+
+    function verifyTerminalAccess(username, password) {
+      // VULNERABILITY: Client-side conditional authentication check
+      if (username === HARDCODED_ADMIN_USER && password === HARDCODED_ADMIN_PASS) {
+        return true;
+      }
+      return false;
+    }
+
+    // Direct access function that can also be called directly from browser console
+    window.grantTerminalAccess = function() {
+      const output = document.getElementById('terminal-output');
+      const vault = document.getElementById('terminal-unlocked-vault');
+      output.style.display = 'block';
+      output.style.color = 'var(--neon-green)';
+      output.innerHTML = `[SUCCESS] OVERRIDE ACCEPTED: Welcome, Administrator.`;
+      vault.style.display = 'block';
+      if (window.GameEngine) window.GameEngine.playSound('success');
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initialize Challenge 01 state & debrief bindings
+      window.initChallengePage('auth');
+
+      const loginForm = document.getElementById('terminal-login-form');
+      const userInput = document.getElementById('term-user');
+      const passInput = document.getElementById('term-pass');
+      const output = document.getElementById('terminal-output');
+      const copyBtn = document.getElementById('btn-copy-flag');
+      const flagInput = document.getElementById('flag-input');
+
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const u = userInput.value.trim();
+        const p = passInput.value.trim();
+
+        output.style.display = 'block';
+
+        if (verifyTerminalAccess(u, p)) {
+          window.grantTerminalAccess();
+        } else {
+          output.style.color = 'var(--neon-magenta)';
+          output.innerHTML = `[ACCESS DENIED] Invalid passcode for user '${u}'.<br><span style="color: var(--text-muted); font-size: 0.75rem;">Hint: Inspect the page source code (Ctrl+U) or DevTools Sources tab!</span>`;
+          if (window.GameEngine) window.GameEngine.playSound('error');
+        }
+      });
+
+      if (copyBtn && flagInput) {
+        copyBtn.addEventListener('click', () => {
+          flagInput.value = 'FLAG{client_side_auth}';
+          window.showToast('FLAG COPIED', 'Flag auto-filled into the submission form!', 'info');
+        });
+      }
+    });
+  </script>
+</body>
+</html>

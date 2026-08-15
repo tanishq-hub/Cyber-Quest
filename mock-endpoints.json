@@ -1,0 +1,29 @@
+{
+  "system": "CYBERQUEST_NEURAL_MAINFRAME_V4",
+  "environment": "educational_sandbox_mode",
+  "endpoints": [
+    {
+      "name": "Public System Status",
+      "path": "/api/v1/status",
+      "access": "PUBLIC",
+      "description": "Returns mainframe heartbeat and active agent metrics"
+    },
+    {
+      "name": "Public Mission Registry",
+      "path": "/api/v1/missions",
+      "access": "PUBLIC",
+      "description": "Returns list of open training modules"
+    },
+    {
+      "name": "Classified Debug Core Vault",
+      "path": "/api/v1/internal/debug_vault_dump",
+      "access": "RESTRICTED_INTERNAL_ONLY",
+      "warning": "This endpoint was accidentally referenced in client bundles",
+      "payload": {
+        "debug_master_override": true,
+        "mainframe_key": "FLAG{exposed_endpoint_leak}",
+        "authorized_by": "Senior Architect"
+      }
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission 09: Chrono-Log Inspector — CyberQuest Arena</title>
+  <meta name="description" content="Mission 09: Path Traversal & Local File Inclusion intermediate web security challenge.">
+  
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="scanline-overlay"></div>
+  <canvas id="cyber-canvas"></canvas>
+
+  <header>
+    <nav class="navbar" aria-label="Main Navigation">
+      <a href="../index.html" class="nav-brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">CYBERQUEST <span>ARENA</span></div>
+        <span class="brand-badge">MISSION 09</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="../index.html" class="nav-link">Home</a></li>
+        <li><a href="../dashboard.html" class="nav-link active">Missions</a></li>
+        <li><a href="../leaderboard.html" class="nav-link">Live Leaderboard</a></li>
+        <li><a href="../register.html" class="nav-link">Registration</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="../dashboard.html" class="player-hud-pill" id="hud-player-badge" title="View Mission Dashboard">
+          <span class="player-avatar">🛡️</span>
+          <div class="player-info">
+            <span class="player-handle hud-player-handle">Team</span>
+            <span class="player-score hud-player-score">0 / 900 PTS</span>
+          </div>
+        </a>
+
+        <div class="player-hud-pill" style="border-color: var(--neon-amber); color: var(--neon-amber);" title="Elapsed Time">
+          <span>⏱️</span>
+          <span class="hud-hackathon-timer" style="font-family: var(--font-mono); font-weight: 700; font-size: 0.8rem;">00:00</span>
+        </div>
+
+        <button class="btn-icon-hud" id="sound-toggle-btn" aria-label="Toggle sound" title="Audio">🔊</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="challenge-view-layout">
+      
+      <!-- Challenge Overview Card -->
+      <section class="cyber-card cyber-card-clipped" style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+          <div>
+            <span class="mission-code">MSN-09</span>
+            <span class="card-vuln-tag" style="background: rgba(255, 0, 85, 0.15); color: var(--neon-magenta); border-color: rgba(255, 0, 85, 0.4);">Path Traversal (LFI)</span>
+            <span class="meta-diff" style="color: var(--neon-magenta); font-weight: 800; margin-left: 0.5rem;">🔴 [ Advanced (3 Hints) ]</span>
+            <div id="potential-score-badge" style="font-family: var(--font-mono); font-size: 0.95rem; color: var(--text-secondary); margin-top: 0.5rem;">
+              Potential Score: 100 / 100 PTS
+            </div>
+          </div>
+          <span class="status-badge available" id="challenge-status-badge">⚡ ACTIVE MISSION</span>
+        </div>
+
+        <h1 class="form-title" style="font-size: 2rem; color: #fff; margin-bottom: 0.5rem;">
+          CHRONO-LOG INSPECTOR
+        </h1>
+
+        <p style="color: var(--text-secondary); line-height: 1.7; font-size: 1rem;">
+          The system diagnostic telemetry interface queries log files stored under <code>/var/log/telemetry/</code>.
+          However, the file reader fails to sanitize user-provided file paths, allowing relative dot-dot-slash sequences (<code>../</code>) to traverse upwards into private system directories.
+          Inspect the audit logs, craft a directory traversal payload to read confidential server environment files (such as <code>secrets.env</code> or <code>master_credentials.key</code>), and recover the master key flag!
+        </p>
+
+        <div style="margin-top: 1rem; background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: var(--radius-sm); padding: 0.85rem 1.25rem;">
+          <div style="font-family: var(--font-heading); font-size: 0.85rem; color: var(--neon-cyan); margin-bottom: 0.3rem;">🎯 MISSION OBJECTIVES</div>
+          <ul style="font-size: 0.85rem; color: var(--text-muted); padding-left: 1.2rem; line-height: 1.6;">
+            <li>Inspect public telemetry logs using the path input reader below</li>
+            <li>Analyze <code>all.log</code> for hints regarding archived configuration paths</li>
+            <li>Input dot-dot-slash traversal sequences (<code>secrets.env or master_credentials.key</code>) to escape the telemetry folder</li>
+            <li>Extract the confidential <code>FLAG{...}</code> sequence from the leaked environment file</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Interactive Log Viewer Sandbox -->
+      <section class="cyber-card" style="margin-bottom: 2.5rem; background: rgba(10, 14, 26, 0.95);">
+        
+        <div class="terminal-header" style="background: rgba(7, 10, 18, 0.9); padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+          <div style="font-family: var(--font-heading); color: #fff; font-size: 0.95rem;">
+            📁 SERVER TELEMETRY INSPECTOR
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--neon-cyan);">
+            ROOT_PATH: /var/log/telemetry/
+          </div>
+        </div>
+
+        <div style="padding: 1.75rem;">
+          
+          <!-- Path Input Form -->
+          <form id="log-fetch-form" style="margin-bottom: 1.5rem;">
+            <label for="log-path-input" class="form-label" style="display: flex; justify-content: space-between;">
+              <span>Target File Path</span>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Base: /var/log/telemetry/{file}</span>
+            </label>
+
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <input type="text" id="log-path-input" class="form-control" style="font-family: var(--font-mono); font-size: 0.95rem; flex: 1; min-width: 260px;" value="system_boot.log" required autocomplete="off">
+              <button type="submit" class="btn btn-cyan btn-md" id="btn-read-file">
+                📄 Read File
+              </button>
+            </div>
+          </form>
+
+          <!-- Quick Preset Selector Buttons -->
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1.5rem;">
+            <span style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">QUICK LOGS:</span>
+            <button type="button" class="btn btn-outline-cyan btn-sm btn-quick-log" data-log="system_boot.log">system_boot.log</button>
+            <button type="button" class="btn btn-outline-cyan btn-sm btn-quick-log" data-log="network_traffic.log">network_traffic.log</button>
+            <button type="button" class="btn btn-outline-cyan btn-sm btn-quick-log" data-log="auth_audit.log">auth_audit.log</button>
+          </div>
+
+          <!-- File Output Console Window -->
+          <div id="file-content-viewer" style="background: #050811; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1.25rem; font-family: var(--font-mono); font-size: 0.85rem; min-height: 180px; line-height: 1.7; color: var(--text-secondary); overflow-x: auto; white-space: pre-wrap;">
+            [INIT] Loading /var/log/telemetry/system_boot.log...
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Hints Accordion -->
+      <section class="cyber-card" style="margin-bottom: 2.5rem;">
+        <div class="section-header" style="margin-bottom: 1rem;">
+          <div class="section-title-wrap">
+            <span class="section-tag" style="color: var(--neon-amber);">Tactical Intel</span>
+            <h2 class="section-title" style="font-size: 1.4rem;">MISSION HINTS</h2>
+          </div>
+          <span style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted);">-20 PTS PER HINT</span>
+        </div>
+        <div id="hints-accordion"></div>
+      </section>
+
+      <!-- Flag Submission Section -->
+      <section class="cyber-card cyber-card-clipped" style="border-color: var(--border-active);">
+        <div class="form-header">
+          <span class="section-tag">Verification Portal</span>
+          <h2 class="form-title" style="font-size: 1.5rem;">SUBMIT MISSION FLAG</h2>
+          <p class="form-subtitle">Enter the recovered flag sequence to secure +100 points for your team.</p>
+        </div>
+
+        <form id="flag-submit-form">
+          <div class="flag-input-group">
+            <input type="text" id="flag-input" class="form-control flag-input" placeholder="FLAG{...}" autocomplete="off" required>
+            <button type="submit" class="btn btn-cyan btn-lg">Submit Flag →</button>
+          </div>
+          <div id="flag-feedback" class="flag-feedback" style="display: none;"></div>
+        </form>
+      </section>
+
+      <!-- Educational Debrief Container (Shows upon solve) -->
+      <div id="educational-debrief-container" style="margin-top: 2rem;"></div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">CYBERQUEST <span>ARENA</span></div>
+      <p class="footer-copyright">© 2026 CyberQuest Arena. Mission 09: Chrono-Log Inspector.</p>
+    </div>
+  </footer>
+
+  <script src="../js/state.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/challenges.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const challengeId = 'traversal';
+      initChallengePage(challengeId);
+
+      const form = document.getElementById('log-fetch-form');
+      const input = document.getElementById('log-path-input');
+      const viewer = document.getElementById('file-content-viewer');
+      const quickBtns = document.querySelectorAll('.btn-quick-log');
+
+      // Simulated Virtual File System
+      const virtualFS = {
+        'system_boot.log': `[2026-08-15 00:01:12] Kernel initialized: CyberOS 9.4-x86_64
+[2026-08-15 00:01:14] Mounting file systems: /dev/nvme0n1p1 on /var/log/telemetry
+[2026-08-15 00:01:15] Diagnostic daemon [PID 412] started on port 9090
+[2026-08-15 00:01:18] Status: HEALTHY - 0 hardware errors detected.`,
+
+        'network_traffic.log': `[2026-08-15 00:12:04] INBOUND: 192.168.1.104 -> PORT 443 [TLSv1.3 ESTABLISHED]
+[2026-08-15 00:15:22] INBOUND: 10.0.4.15 -> PORT 22 [SSH-2.0-OpenSSH_9.0]
+[2026-08-15 00:18:49] OUTBOUND: NTP sync complete with pool.quantum.ntp`,
+
+        'auth_audit.log': `[2026-08-15 01:04:11] Security Audit Notice:
+[2026-08-15 01:04:12] Legacy backup credentials moved out of public logs.
+[2026-08-15 01:04:13] Sensitive server configurations relocated to:
+                      --> relative directory: ../conf/secrets.env
+                      --> master vault: ../../vault/master_credentials.key
+[2026-08-15 01:05:00] End of audit log.`
+      };
+
+      const secretFiles = {
+        '../conf/secrets.env': `# MASTER SYSTEM SECRETS & PRODUCTION KEYS
+NODE_ENV=production
+DB_HOST=10.0.0.5
+DB_USER=cyber_admin
+DB_PASS=S3cur3P@ssw0rd!
+MASTER_CHRONO_KEY=FLAG{path_traversal_lfi_unlocked}
+API_SECRET_KEY=sk_live_998124018247192`,
+
+        '../../vault/master_credentials.key': `# CLASSIFIED MASTER CREDENTIALS VAULT
+VAULT_KEY_ID: VK-990-ALPHA
+MASTER_TOKEN: FLAG{path_traversal_lfi_unlocked}
+ROOT_AUTHORIZATION_SIGNATURE: 0x98AF3C71`,
+
+        '../../etc/passwd': `root:x:0:0:root:/root:/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+sysadmin:x:1000:1000:SysAdmin,,,:/home/sysadmin:/bin/bash
+flag_keeper:x:1337:1337:FLAG{path_traversal_lfi_unlocked}:/home/flag_keeper:/bin/sh`
+      };
+
+      function loadLogFile(queryPath) {
+        const clean = (queryPath || '').trim();
+        viewer.innerHTML = `<span style="color: var(--neon-cyan);">$ [QUERYING VIRTUAL FS] Accessing: /var/log/telemetry/${clean}...</span>\n`;
+
+        setTimeout(() => {
+          // Normalize dot-dot paths
+          const normalized = clean.replace(/\\/g, '/');
+
+          if (virtualFS[normalized]) {
+            viewer.textContent = virtualFS[normalized];
+            if (window.GameEngine) window.GameEngine.playSound('click');
+          } else if (secretFiles[normalized] || normalized.includes('secrets.env') || normalized.includes('master_credentials') || normalized.includes('passwd')) {
+            const content = secretFiles[normalized] || secretFiles['../conf/secrets.env'];
+            viewer.innerHTML = `
+<span style="color: var(--neon-green); font-weight: 700;">[200 OK] PATH TRAVERSAL DETECTED — ESCAPED /var/log/telemetry/</span>
+<span style="color: var(--neon-amber);">Resolved File: ${normalized}</span>
+--------------------------------------------------------------------------------
+${content}
+--------------------------------------------------------------------------------
+<span style="color: var(--neon-green); font-weight: 700;">✓ Sensitive file contents disclosed. Recover the FLAG{...} string above!</span>`;
+            if (window.GameEngine) window.GameEngine.playSound('success');
+          } else if (normalized.includes('../') || normalized.includes('..')) {
+            viewer.innerHTML = `
+<span style="color: var(--neon-magenta); font-weight: 700;">[404 NOT FOUND] Path traversal attempted: "${normalized}"</span>
+Directory /var/log/telemetry/${normalized} traversed, but target file was not found.
+Hint: Review "auth_audit.log" to see where sensitive configuration files are located!`;
+            if (window.GameEngine) window.GameEngine.playSound('error');
+          } else {
+            viewer.innerHTML = `<span style="color: var(--neon-magenta);">[404 NOT FOUND] File not found in /var/log/telemetry/${normalized}</span>`;
+            if (window.GameEngine) window.GameEngine.playSound('error');
+          }
+        }, 300);
+      }
+
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          loadLogFile(input.value);
+        });
+      }
+
+      quickBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const logName = btn.getAttribute('data-log');
+          input.value = logName;
+          loadLogFile(logName);
+        });
+      });
+
+      // Initial load
+      loadLogFile('system_boot.log');
+    });
+  </script>
+</body>
+</html>
